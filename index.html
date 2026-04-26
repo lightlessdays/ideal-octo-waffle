@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PEHCHAAN.ME — Round 2 Strategy Artifact</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0a0a0a;
+    min-height: 100vh;
+    font-family: 'Courier New', 'JetBrains Mono', monospace;
+    color: white;
+  }
+
+  :root {
+    --cyan: #00d2ff;
+    --purple: #a855f7;
+    --magenta: #ec4899;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(180deg, #0d1b2a 0%, #0a0a0a 100%);
+    border-bottom: 1px solid rgba(0,210,255,0.3);
+    padding: 16px 24px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-inner {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px; max-width: 1100px; margin: 0 auto;
+  }
+  .brand { font-size: 18px; font-weight: 800; letter-spacing: 2px; color: white; }
+  .brand span.cyan { color: var(--cyan); text-shadow: 0 0 20px var(--cyan); }
+  .brand span.grey { color: #475569; }
+  .brand-sub { font-size: 10px; color: #475569; letter-spacing: 2px; margin-top: 2px; }
+  .header-badge {
+    background: #0d1b2a; border: 1px solid rgba(0,210,255,0.4);
+    border-radius: 20px; padding: 6px 14px;
+    font-size: 11px; color: var(--cyan);
+  }
+  .header-badge b { font-weight: 700; }
+
+  /* JOURNEY NAV */
+  .journey-nav {
+    background: #0a0a12; border-bottom: 1px solid #1e293b;
+    padding: 12px 24px; overflow-x: auto;
+  }
+  .stages-row {
+    display: flex; gap: 4px; max-width: 1100px; margin: 0 auto; min-width: 600px;
+  }
+  .stage-btn-wrap { flex: 1; display: flex; flex-direction: column; position: relative; }
+  .stage-btn {
+    width: 100%; background: transparent;
+    border: 1px solid #1e293b; border-radius: 8px;
+    cursor: pointer; padding: 10px 12px;
+    transition: all 0.3s; text-align: left;
+    font-family: inherit; color: white;
+  }
+  .stage-btn.active {
+    background: #0d1b2a; border-color: var(--cyan);
+    box-shadow: 0 0 20px rgba(0,210,255,0.3);
+  }
+  .stage-icon { font-size: 16px; margin-bottom: 4px; }
+  .stage-num { font-size: 11px; font-weight: 700; color: #94a3b8; letter-spacing: 1px; }
+  .stage-btn.active .stage-num { color: var(--cyan); }
+  .stage-label { font-size: 13px; font-weight: 700; color: #64748b; }
+  .stage-btn.active .stage-label { color: white; }
+  .stage-sub { font-size: 10px; color: #334155; margin-top: 2px; }
+  .stage-btn.active .stage-sub { color: #94a3b8; }
+  .stage-arrow {
+    position: absolute; right: -10px; top: 50%; transform: translateY(-50%);
+    color: #334155; font-size: 18px; z-index: 1; pointer-events: none;
+  }
+
+  /* CONTENT */
+  .content-wrap { max-width: 1100px; margin: 0 auto; padding: 24px; }
+  .stage-header { margin-bottom: 20px; }
+  .stage-header-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .stage-header-icon { font-size: 28px; }
+  .stage-header-badge {
+    margin-left: auto; background: rgba(0,210,255,0.08);
+    border: 1px solid rgba(0,210,255,0.3); border-radius: 20px; padding: 4px 14px;
+    font-size: 11px; color: var(--cyan);
+  }
+  .stage-header-divider {
+    height: 1px; background: linear-gradient(90deg, rgba(0,210,255,0.6), transparent);
+  }
+  .stage-header-num { font-size: 10px; color: var(--cyan); letter-spacing: 2px; font-weight: 700; }
+  .stage-header-title { font-size: 22px; font-weight: 800; color: white; }
+
+  /* STAGE PANELS */
+  .stage-panel { display: none; }
+  .stage-panel.active { display: flex; flex-direction: column; gap: 20px; }
+
+  /* CARD */
+  .card {
+    background: #0d1b2a; border: 1px solid var(--cyan);
+    border-radius: 8px; padding: 16px;
+  }
+  .card.glow { box-shadow: 0 0 24px rgba(0,210,255,0.2); }
+  .card.red { border-color: var(--red); box-shadow: none; }
+  .card.green { border-color: var(--green); box-shadow: none; }
+  .card.purple { border-color: var(--purple); }
+  .card.grey { border-color: #1e293b; box-shadow: none; }
+
+  /* ANANYA ROW */
+  .ananya-row {
+    display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+  }
+  .ananya-avatar {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: linear-gradient(135deg, #0d1b2a, #1a0a2e);
+    border: 2px solid var(--cyan); display: flex; align-items: center;
+    justify-content: center; font-size: 28px;
+    box-shadow: 0 0 20px rgba(0,210,255,0.25); flex-shrink: 0;
+  }
+  .ananya-name { font-size: 18px; font-weight: 700; color: white; }
+  .ananya-sub { color: #94a3b8; font-size: 13px; margin-bottom: 6px; }
+  .ananya-quote {
+    background: #0a0a0a; border: 1px solid rgba(239,68,68,0.25);
+    border-left: 3px solid var(--red); border-radius: 6px;
+    padding: 8px 12px; font-size: 12px; color: #e2e8f0;
+  }
+  .red-label { color: var(--red); font-weight: 700; }
+  .ananya-info { flex: 1; }
+
+  /* VISIBILITY SCORE */
+  .vis-score-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .vis-score-ring { position: relative; width: 100px; height: 100px; }
+  .vis-score-ring svg { transform: rotate(-90deg); }
+  .vis-score-center {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .vis-score-num { font-size: 22px; font-weight: 700; }
+  .vis-score-label { font-size: 10px; color: #94a3b8; }
+  .vis-warn { color: var(--red); font-size: 11px; font-weight: 700; margin-top: 4px; }
+
+  /* STATS BAR */
+  .stats-bar {
+    background: linear-gradient(90deg, #0d1b2a, #0a0a2e);
+    border: 1px solid rgba(0,210,255,0.2); border-radius: 8px; padding: 14px 20px;
+    display: flex; gap: 40px; flex-wrap: wrap; align-items: center;
+  }
+  .stat-item { text-align: center; }
+  .stat-val { font-size: 22px; font-weight: 800; }
+  .stat-label { font-size: 10px; color: #64748b; max-width: 100px; }
+
+  /* 3-COL GRID */
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width: 700px) {
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .stats-bar { gap: 20px; }
+  }
+  @media(max-width: 480px) {
+    .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* CELL CARD */
+  .cell-card {
+    background: #111827; border-radius: 6px; padding: 10px 12px;
+  }
+  .cell-name { font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+  .cell-info { font-size: 10px; color: #94a3b8; }
+  .cell-rating { font-size: 10px; font-weight: 600; margin-top: 2px; }
+
+  /* SECTION TITLE */
+  .section-title { font-size: 13px; font-weight: 700; color: #94a3b8; letter-spacing: 1px; margin-bottom: 10px; }
+
+  /* MODULE TABS */
+  .module-tabs { display: flex; gap: 10px; margin-bottom: 0; }
+  .module-tab {
+    flex: 1; padding: 12px 8px;
+    background: #111827; border: 1px solid #1e293b;
+    border-radius: 8px; cursor: pointer;
+    color: #64748b; font-weight: 700; font-size: 13px;
+    font-family: inherit; transition: all 0.3s;
+  }
+  .module-tab.active {
+    background: #0d1b2a;
+  }
+
+  /* MODULE DETAIL */
+  .module-detail { display: none; }
+  .module-detail.active { display: flex; flex-direction: column; gap: 16px; }
+
+  /* STAR RATING */
+  .stars { display: flex; gap: 4px; align-items: center; }
+  .star { font-size: 18px; transition: all 0.3s; }
+  .star.off { color: #334155; }
+  .star-count { color: #94a3b8; font-size: 12px; margin-left: 6px; }
+
+  /* PAIN ITEM */
+  .pain-item { display: flex; gap: 8px; margin-bottom: 10px; align-items: flex-start; }
+  .pain-dot {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: rgba(239,68,68,0.12); border: 1px solid var(--red);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; color: var(--red); flex-shrink: 0; margin-top: 1px;
+  }
+  .pain-text { font-size: 12px; color: #cbd5e1; line-height: 1.5; }
+
+  /* PEDAGOGY TOGGLE */
+  .toggle-btn {
+    background: #1e293b; border: 1px solid #334155;
+    border-radius: 20px; padding: 4px 16px;
+    color: #64748b; cursor: pointer; font-size: 12px; font-weight: 700;
+    font-family: inherit; transition: all 0.3s;
+  }
+  .toggle-btn.on { background: rgba(0,210,255,0.12); border-color: var(--cyan); color: var(--cyan); }
+  .pedagogy-content { display: none; }
+  .pedagogy-content.open { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .ped-col { background: #0a0a0a; border-radius: 8px; padding: 16px; border: 1px solid #334155; }
+  .ped-col.active-col { background: #0d1b2a; border-color: rgba(0,210,255,0.6); }
+  .ped-title { font-weight: 700; font-size: 12px; margin-bottom: 10px; }
+  .ped-item { font-size: 12px; margin-bottom: 6px; display: flex; gap: 6px; }
+
+  /* COMPETITOR CARDS */
+  .comp-card {
+    background: #111827; border: 1px solid #1e293b;
+    border-radius: 8px; padding: 14px; cursor: pointer; transition: all 0.3s;
+  }
+  .comp-card:hover { box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+  .comp-name { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .comp-summary { font-size: 11px; color: #64748b; margin-bottom: 10px; }
+  .comp-gap { color: var(--red); font-size: 11px; margin-bottom: 8px; font-weight: 600; }
+  .comp-edge {
+    background: rgba(0,210,255,0.08); border: 1px solid rgba(0,210,255,0.3);
+    border-radius: 6px; padding: 8px 10px; font-size: 11px; color: var(--cyan);
+  }
+  .comp-scores { display: flex; gap: 6px; flex-wrap: wrap; }
+  .comp-score-badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; }
+  .comp-detail { display: none; }
+  .comp-card.expanded .comp-detail { display: block; }
+  .comp-card.expanded .comp-scores-row { display: none; }
+
+  /* CELL MATRIX */
+  .cell-matrix-card {
+    background: #0a0a0a; border-radius: 8px; padding: 14px;
+    border: 1px solid; position: relative;
+  }
+  .cell-matrix-card.priority-cell { background: #0d1b2a; }
+  .priority-badge {
+    position: absolute; top: -10px; right: 10px;
+    color: #0a0a0a; font-size: 9px; font-weight: 800;
+    padding: 2px 8px; border-radius: 10px;
+  }
+  .cell-big { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+  .cell-tier { font-size: 11px; color: #94a3b8; margin-bottom: 8px; }
+  .cell-wtp { font-size: 11px; font-weight: 600; margin-bottom: 6px; margin-top: 4px; }
+  .cell-reason { font-size: 10px; color: #64748b; line-height: 1.5; }
+
+  /* ANANYA JOURNEY */
+  .journey-cards { display: flex; gap: 16px; flex-wrap: wrap; }
+  .journey-card {
+    flex: 1; min-width: 160px; background: #0a0a0a;
+    border-radius: 8px; padding: 12px; border-left: 3px solid;
+  }
+  .journey-card-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .journey-card-reason {
+    font-size: 11px; color: #94a3b8; margin-bottom: 8px;
+    line-height: 1.5; font-style: italic;
+  }
+  .journey-verdict {
+    border-radius: 4px; padding: 3px 8px;
+    font-size: 10px; font-weight: 700; display: inline-block;
+  }
+
+  /* PRICING */
+  .plan-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .plan-tab {
+    flex: 1; min-width: 100px; padding: 12px 8px;
+    background: #0a0a0a; border: 2px solid #1e293b;
+    border-radius: 8px; cursor: pointer; font-family: inherit;
+    transition: all 0.3s; text-align: center;
+  }
+  .plan-tab.active { background: #0d1b2a; }
+  .plan-tab-name { font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+  .plan-tab-price { font-size: 18px; font-weight: 800; color: white; }
+  .plan-tab-period { font-size: 10px; color: #64748b; }
+
+  .plan-detail { display: none; }
+  .plan-detail.active { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .plan-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+  .plan-sub { font-size: 11px; color: #94a3b8; margin-bottom: 12px; }
+  .plan-feature { display: flex; gap: 8px; margin-bottom: 8px; font-size: 12px; color: #e2e8f0; }
+  .plan-locked {
+    background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.25);
+    border-radius: 8px; padding: 12px; margin-bottom: 12px;
+  }
+  .plan-locked-title { color: var(--red); font-weight: 700; font-size: 11px; margin-bottom: 6px; }
+  .plan-locked-text { color: #94a3b8; font-size: 11px; }
+  .plan-for { border-radius: 8px; padding: 12px; }
+  .plan-for-title { font-weight: 700; font-size: 11px; margin-bottom: 6px; }
+  .plan-for-text { color: #e2e8f0; font-size: 11px; }
+  .plan-credit-note { margin-top: 12px; font-size: 11px; color: #64748b; font-style: italic; }
+
+  /* VIRAL LOOP */
+  .viral-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .viral-tab {
+    flex: 1; min-width: 80px; padding: 8px 6px;
+    background: #0a0a0a; border: 1px solid #1e293b;
+    border-radius: 6px; cursor: pointer; font-size: 18px;
+    transition: all 0.3s; font-family: inherit;
+  }
+  .viral-tab.active { background: #0d1b2a; }
+  .viral-detail { display: none; }
+  .viral-detail.active { display: block; }
+  .viral-title { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+  .viral-desc { font-size: 13px; color: #e2e8f0; line-height: 1.7; }
+
+  /* VIRAL STATS */
+  .viral-stats { display: flex; gap: 24px; margin-top: 12px; flex-wrap: wrap; }
+  .viral-stat { text-align: center; }
+  .viral-stat-val { font-size: 20px; font-weight: 800; }
+  .viral-stat-label { font-size: 10px; color: #64748b; max-width: 120px; }
+
+  /* ROADMAP */
+  .roadmap-item {
+    display: flex; gap: 16px; align-items: flex-start;
+    background: #0a0a0a; border-left: 3px solid;
+    border-radius: 8px; padding: 12px 16px; margin-bottom: 8px;
+  }
+  .roadmap-phase { min-width: 70px; font-size: 11px; font-weight: 700; }
+  .roadmap-action { flex: 1; font-size: 12px; color: #e2e8f0; }
+  .roadmap-metric { font-size: 11px; font-style: italic; min-width: 140px; text-align: right; }
+
+  /* NAVIGATION */
+  .nav-row {
+    display: flex; justify-content: space-between; align-items: center; margin-top: 28px;
+  }
+  .nav-btn {
+    background: #0d1b2a; border: 1px solid var(--cyan);
+    border-radius: 8px; padding: 10px 24px;
+    color: var(--cyan); cursor: pointer; font-size: 13px; font-weight: 700;
+    font-family: inherit; transition: all 0.3s;
+  }
+  .nav-btn:disabled { background: transparent; border-color: #1e293b; color: #334155; cursor: not-allowed; }
+  .nav-dots { display: flex; gap: 6px; }
+  .nav-dot {
+    height: 8px; border-radius: 4px; background: #1e293b;
+    cursor: pointer; transition: all 0.3s; width: 8px;
+  }
+  .nav-dot.active { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); width: 24px; }
+
+  /* FOOTER */
+  .footer {
+    border-top: 1px solid #1e293b; padding: 14px 24px;
+    text-align: center; font-size: 10px; color: #334155; letter-spacing: 1px;
+    margin-top: 20px;
+  }
+
+  /* ONE CHANGE IMPACT */
+  .impact-badge {
+    border-radius: 6px; padding: 8px 12px;
+    font-size: 11px; font-style: italic;
+  }
+
+  /* ANANYA EXPERIENCE BOX */
+  .ananya-exp-box {
+    background: #0a0a0a; border-radius: 8px; padding: 10px 14px; max-width: 300px;
+  }
+  .ananya-exp-title { font-size: 10px; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; }
+  .ananya-exp-text { font-size: 11.5px; color: #e2e8f0; line-height: 1.6; font-style: italic; }
+
+  /* CARD LEFT BORDER HELPERS */
+  .bl-red { border-left: 3px solid var(--red); }
+  .bl-cyan { border-left: 3px solid var(--cyan); }
+  .bl-green { border-left: 3px solid var(--green); }
+
+  /* ANIMATE */
+  @keyframes glow-pulse { 0%,100%{opacity:1;} 50%{opacity:0.6;} }
+  .ats-warn { animation: glow-pulse 2s infinite; }
+
+  /* SVG ring animation */
+  .ring-circle {
+    transition: stroke-dashoffset 1.5s ease;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 8px var(--red));
+  }
+
+  /* ── TOUR BUTTON (fixed left) ── */
+  .tour-launcher {
+    position: fixed; left: 0; top: 50%; transform: translateY(-50%);
+    z-index: 200; display: flex; flex-direction: column; align-items: flex-start;
+  }
+  .tour-tab {
+    writing-mode: vertical-rl; text-orientation: mixed;
+    transform: rotate(180deg);
+    background: linear-gradient(180deg, #0d1b2a, #0a1628);
+    border: 1px solid rgba(0,210,255,0.5); border-left: none;
+    border-radius: 0 8px 8px 0;
+    padding: 18px 10px; cursor: pointer; font-family: inherit;
+    color: var(--cyan); font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+    box-shadow: 4px 0 24px rgba(0,210,255,0.15);
+    transition: all 0.3s; display: flex; align-items: center; gap: 8px;
+    white-space: nowrap;
+  }
+  .tour-tab:hover {
+    background: #0d1b2a; box-shadow: 4px 0 32px rgba(0,210,255,0.3);
+    border-color: var(--cyan); padding-right: 14px;
+  }
+  .tour-tab .tour-pulse {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan); flex-shrink: 0;
+    animation: pulse-dot 1.8s infinite;
+  }
+  @keyframes pulse-dot {
+    0%,100%{ opacity:1; transform:scale(1); }
+    50%{ opacity:0.4; transform:scale(0.6); }
+  }
+
+  /* ── TOUR OVERLAY ── */
+  .overlay-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 400;
+    background: rgba(0,0,0,0.82); backdrop-filter: blur(3px);
+  }
+  .overlay-backdrop.open { display: flex; align-items: center; justify-content: center; }
+
+  .tour-modal {
+    background: #0d1b2a; border: 1px solid rgba(0,210,255,0.4);
+    border-radius: 12px; width: 90%; max-width: 680px; max-height: 88vh;
+    overflow-y: auto; box-shadow: 0 0 60px rgba(0,210,255,0.15);
+    position: relative; padding: 28px;
+    font-family: 'Courier New', monospace;
+  }
+  .tour-close {
+    position: absolute; top: 16px; right: 16px;
+    background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 6px; padding: 4px 10px; cursor: pointer;
+    color: var(--red); font-size: 12px; font-family: inherit;
+    transition: all 0.2s;
+  }
+  .tour-close:hover { background: rgba(239,68,68,0.2); }
+
+  .tour-steps-nav { display: flex; gap: 6px; margin: 16px 0 24px; flex-wrap: wrap; }
+  .tour-step-dot {
+    flex: 1; min-width: 60px; padding: 6px 4px; border-radius: 6px;
+    border: 1px solid #1e293b; cursor: pointer; font-family: inherit;
+    font-size: 10px; font-weight: 700; color: #475569; letter-spacing: 0.5px;
+    background: transparent; transition: all 0.25s; text-align: center;
+  }
+  .tour-step-dot.active {
+    border-color: var(--cyan); color: var(--cyan);
+    background: rgba(0,210,255,0.08); box-shadow: 0 0 12px rgba(0,210,255,0.2);
+  }
+
+  .tour-step-panel { display: none; animation: fade-in 0.3s ease; }
+  .tour-step-panel.active { display: block; }
+  @keyframes fade-in { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:translateY(0);} }
+
+  .tour-step-tag {
+    display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 1px;
+    border-radius: 4px; padding: 3px 10px; margin-bottom: 10px;
+  }
+  .tour-step-title { font-size: 20px; font-weight: 800; color: white; margin-bottom: 8px; }
+  .tour-step-desc { font-size: 13px; color: #94a3b8; line-height: 1.7; margin-bottom: 16px; }
+  .tour-how-box {
+    background: #0a0a0a; border-radius: 8px; padding: 14px 16px; margin-bottom: 14px;
+  }
+  .tour-how-title { font-size: 10px; font-weight: 700; letter-spacing: 1px; margin-bottom: 10px; }
+  .tour-how-item { display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-start; }
+  .tour-how-num {
+    width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800; margin-top: 1px;
+  }
+  .tour-how-text { font-size: 12px; color: #e2e8f0; line-height: 1.5; }
+  .tour-synergy {
+    border-radius: 8px; padding: 12px 14px; font-size: 12px; line-height: 1.6;
+  }
+  .tour-nav-row {
+    display: flex; justify-content: space-between; align-items: center; margin-top: 22px;
+  }
+  .tour-nav-btn {
+    background: #0a0a0a; border: 1px solid rgba(0,210,255,0.4); border-radius: 8px;
+    padding: 8px 20px; color: var(--cyan); cursor: pointer; font-family: inherit;
+    font-size: 12px; font-weight: 700; transition: all 0.2s;
+  }
+  .tour-nav-btn:hover { background: rgba(0,210,255,0.08); }
+  .tour-nav-btn:disabled { border-color: #1e293b; color: #334155; cursor: not-allowed; background: transparent; }
+  .tour-progress {
+    font-size: 11px; color: #475569; letter-spacing: 1px;
+  }
+
+  /* ── PSYCHOMETRIC WIDGET (fixed bottom-left) ── */
+  .psych-launcher {
+    position: fixed; bottom: 24px; left: 20px; z-index: 200;
+  }
+  .psych-bubble {
+    background: linear-gradient(135deg, #0d1b2a, #0a0a2e);
+    border: 1px solid rgba(168,85,247,0.5); border-radius: 12px;
+    padding: 12px 16px; cursor: pointer; max-width: 200px;
+    box-shadow: 0 0 28px rgba(168,85,247,0.18); transition: all 0.3s;
+    font-family: inherit;
+  }
+  .psych-bubble:hover { box-shadow: 0 0 40px rgba(168,85,247,0.35); transform: translateY(-2px); }
+  .psych-bubble-icon { font-size: 20px; margin-bottom: 4px; }
+  .psych-bubble-label {
+    font-size: 9px; color: #64748b; font-weight: 700; letter-spacing: 1px; margin-bottom: 3px;
+  }
+  .psych-bubble-text { font-size: 12px; color: var(--purple); font-weight: 700; line-height: 1.3; }
+  .psych-bubble-sub { font-size: 10px; color: #475569; margin-top: 4px; }
+
+  /* ── PSYCHOMETRIC MODAL ── */
+  .psych-modal {
+    background: #0a0a12; border: 1px solid rgba(168,85,247,0.4);
+    border-radius: 12px; width: 90%; max-width: 620px; max-height: 88vh;
+    overflow-y: auto; box-shadow: 0 0 60px rgba(168,85,247,0.15);
+    position: relative; padding: 28px; font-family: 'Courier New', monospace;
+  }
+  .psych-close {
+    position: absolute; top: 16px; right: 16px;
+    background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 6px; padding: 4px 10px; cursor: pointer;
+    color: var(--red); font-size: 12px; font-family: inherit; transition: all 0.2s;
+  }
+
+  .psych-phases { display: none; }
+  .psych-phases.active { display: block; animation: fade-in 0.3s ease; }
+
+  /* Question styles */
+  .psych-q { margin-bottom: 22px; }
+  .psych-q-text { font-size: 13px; color: #e2e8f0; margin-bottom: 10px; line-height: 1.6; font-weight: 600; }
+  .psych-q-num { font-size: 10px; color: #475569; margin-bottom: 6px; letter-spacing: 1px; }
+  .psych-options { display: flex; flex-direction: column; gap: 6px; }
+  .psych-option {
+    background: #0d1b2a; border: 1px solid #1e293b; border-radius: 6px;
+    padding: 10px 14px; cursor: pointer; font-family: inherit;
+    font-size: 12px; color: #94a3b8; text-align: left; transition: all 0.2s;
+  }
+  .psych-option:hover { border-color: rgba(168,85,247,0.5); color: #e2e8f0; background: rgba(168,85,247,0.06); }
+  .psych-option.selected { border-color: var(--purple); color: var(--purple); background: rgba(168,85,247,0.1); box-shadow: 0 0 10px rgba(168,85,247,0.15); }
+  .psych-option.correct { border-color: var(--green); color: var(--green); background: rgba(16,185,129,0.1); }
+  .psych-option.wrong { border-color: var(--red); color: var(--red); background: rgba(239,68,68,0.1); }
+
+  .psych-submit {
+    background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(168,85,247,0.1));
+    border: 1px solid var(--purple); border-radius: 8px;
+    padding: 10px 24px; cursor: pointer; font-family: inherit;
+    font-size: 13px; font-weight: 700; color: var(--purple);
+    transition: all 0.2s; margin-top: 16px;
+    width: 100%;
+  }
+  .psych-submit:hover { background: rgba(168,85,247,0.25); box-shadow: 0 0 20px rgba(168,85,247,0.2); }
+  .psych-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Results */
+  .psych-result-bar { margin-bottom: 10px; }
+  .psych-result-label { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; }
+  .psych-result-track { height: 6px; background: #1e293b; border-radius: 3px; overflow: hidden; }
+  .psych-result-fill { height: 100%; border-radius: 3px; transition: width 1.2s ease; width: 0; }
+
+  .role-card {
+    background: #0d1b2a; border-radius: 8px; padding: 12px 14px; margin-bottom: 8px;
+    border-left: 3px solid var(--purple);
+  }
+  .role-card.top { border-left-color: var(--gold); background: rgba(245,158,11,0.06); }
+  .role-title { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+  .role-match { font-size: 10px; letter-spacing: 1px; }
+  .role-gap { font-size: 11px; color: #64748b; margin-top: 6px; line-height: 1.5; }
+
+  .gap-pill {
+    display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 10px;
+    margin: 2px; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #f87171;
+  }
+  .strength-pill {
+    display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 10px;
+    margin: 2px; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #34d399;
+  }
+  .psych-section-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #475569;
+    margin: 16px 0 8px;
+  }
+  .retake-btn {
+    background: transparent; border: 1px solid #334155; border-radius: 8px;
+    padding: 8px 20px; cursor: pointer; font-family: inherit;
+    font-size: 12px; color: #64748b; margin-top: 12px; width: 100%;
+    transition: all 0.2s;
+  }
+  .retake-btn:hover { border-color: var(--purple); color: var(--purple); }
+</style>
+</head>
+<body>
+
+<!-- ── TOUR LAUNCHER BUTTON ── -->
+<div class="tour-launcher">
+  <button class="tour-tab" onclick="openTour()">
+    <span class="tour-pulse"></span>
+    Opening for the first time? Start here
+  </button>
+</div>
+
+<!-- ── PSYCHOMETRIC BUBBLE ── -->
+<div class="psych-launcher">
+  <button class="psych-bubble" onclick="openPsych()">
+    <div class="psych-bubble-icon">🧠</div>
+    <div class="psych-bubble-label">APTITUDE + PSYCHOMETRIC</div>
+    <div class="psych-bubble-text">Ready to test the waters?</div>
+    <div class="psych-bubble-sub">Discover your ideal roles →</div>
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════════
+     TOUR OVERLAY
+═══════════════════════════════════════════ -->
+<div class="overlay-backdrop" id="tour-backdrop" onclick="closeTourBackdrop(event)">
+  <div class="tour-modal" onclick="event.stopPropagation()">
+    <button class="tour-close" onclick="closeTour()">✕ Close</button>
+
+    <div style="margin-bottom:6px;">
+      <div style="font-size:10px;color:var(--cyan);letter-spacing:2px;font-weight:700;">PEHCHAAN GUIDED TOUR</div>
+      <div style="font-size:22px;font-weight:800;color:white;margin-top:4px;">How the Platform Works</div>
+      <div style="font-size:12px;color:#64748b;margin-top:4px;">3 modules. 1 goal. Your Recruiter-View Score — transformed.</div>
+    </div>
+
+    <!-- Step nav pills -->
+    <div class="tour-steps-nav">
+      <button class="tour-step-dot active" onclick="goTourStep(0)">OVERVIEW</button>
+      <button class="tour-step-dot" onclick="goTourStep(1)">📄 CV BUILDER</button>
+      <button class="tour-step-dot" onclick="goTourStep(2)">🤖 AI TUTOR</button>
+      <button class="tour-step-dot" onclick="goTourStep(3)">🎙️ INTERVIEW PREP</button>
+      <button class="tour-step-dot" onclick="goTourStep(4)">🔗 HOW THEY CONNECT</button>
+    </div>
+
+    <!-- Step 0: Overview -->
+    <div class="tour-step-panel active" id="tstep-0">
+      <div class="tour-step-tag" style="background:rgba(0,210,255,0.1);border:1px solid rgba(0,210,255,0.3);color:var(--cyan);">WELCOME</div>
+      <div class="tour-step-title">The Pehchaan System</div>
+      <div class="tour-step-desc">
+        Pehchaan is a Career OS built for Tier 2 students like Ananya — people who have the skills but lack <em>credible, visible proof</em> of those skills. Three interconnected modules work together to take you from an ATS-invisible resume to a <span style="color:var(--cyan);font-weight:700;">Verified Professional profile</span> that recruiters actively seek out.
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;">
+        <div style="background:#0a0a0a;border:1px solid rgba(0,210,255,0.3);border-radius:8px;padding:12px;text-align:center;">
+          <div style="font-size:22px;margin-bottom:6px;">📄</div>
+          <div style="font-size:12px;font-weight:700;color:var(--cyan);">CV Builder</div>
+          <div style="font-size:10px;color:#64748b;margin-top:4px;">Score your resume against real JDs</div>
+        </div>
+        <div style="background:#0a0a0a;border:1px solid rgba(168,85,247,0.3);border-radius:8px;padding:12px;text-align:center;">
+          <div style="font-size:22px;margin-bottom:6px;">🤖</div>
+          <div style="font-size:12px;font-weight:700;color:var(--purple);">AI Tutor</div>
+          <div style="font-size:10px;color:#64748b;margin-top:4px;">Socratic learning in Hinglish</div>
+        </div>
+        <div style="background:#0a0a0a;border:1px solid rgba(236,72,153,0.3);border-radius:8px;padding:12px;text-align:center;">
+          <div style="font-size:22px;margin-bottom:6px;">🎙️</div>
+          <div style="font-size:12px;font-weight:700;color:var(--magenta);">Interview Prep</div>
+          <div style="font-size:10px;color:#64748b;margin-top:4px;">Company-specific mock simulations</div>
+        </div>
+      </div>
+      <div style="background:rgba(0,210,255,0.06);border:1px solid rgba(0,210,255,0.2);border-radius:8px;padding:12px;font-size:12px;color:#94a3b8;line-height:1.7;">
+        <span style="color:var(--cyan);font-weight:700;">How to use this dashboard: </span>Use the Stage buttons at the top to navigate the full strategy. This tour will walk you through each module and how they build on each other. Use the dots above to jump between tour steps.
+      </div>
+    </div>
+
+    <!-- Step 1: CV Builder -->
+    <div class="tour-step-panel" id="tstep-1">
+      <div class="tour-step-tag" style="background:rgba(0,210,255,0.1);border:1px solid rgba(0,210,255,0.3);color:var(--cyan);">MODULE 1</div>
+      <div class="tour-step-title" style="color:var(--cyan);">📄 CV Builder</div>
+      <div class="tour-step-desc">The entry point. Most students upload a CV and get generic feedback — Pehchaan replaces that with a <strong style="color:white;">23-Point ATS Checkpoint</strong> scored against real companies' hiring bars (Zepto, Swiggy, Accenture). You walk away with a Recruiter-View Score, not vague tips.</div>
+      <div class="tour-how-box" style="border:1px solid rgba(0,210,255,0.2);">
+        <div class="tour-how-title" style="color:var(--cyan);">HOW IT WORKS — STEP BY STEP</div>
+        <div class="tour-how-item">
+          <div class="tour-how-num" style="background:rgba(0,210,255,0.15);color:var(--cyan);">1</div>
+          <div class="tour-how-text"><strong style="color:white;">Upload your CV</strong> — any format. The system parses every line.</div>
+        </div>
+        <div class="tour-how-item">
+          <div class="tour-how-num" style="background:rgba(0,210,255,0.15);color:var(--cyan);">2</div>
+          <div class="tour-how-text"><strong style="color:white;">Choose a target role + company</strong> — e.g. "PM at Zepto". The AI benchmarks your CV against that company's actual hiring signals.</div>
+        </div>
+        <div class="tour-how-item">
+          <div class="tour-how-num" style="background:rgba(0,210,255,0.15);color:var(--cyan);">3</div>
+          <div class="tour-how-text"><strong style="color:white;">Get your Recruiter-View Score</strong> — a 0-100 gap map showing exactly which 23 filters you're failing and by how much.</div>
+        </div>
+        <div class="tour-how-item">
+          <div class="tour-how-num" style="background:rgba(0,210,255,0.15);color:var(--cyan);">4</div>
+          <div class="tour-how-text"><strong style="color:white;">Receive a personalised learning path</strong> — your gaps are automatically mapped to AI Tutor lessons. The loop begins.</div>
+        </div>
+      </div>
+      <div class="tour-synergy" style="background:rgba(0,210,255,0.05);border:1px solid rgba(0,210,255,0.2);">
+        <span style="color:var(--cyan);font-weight:700;">🔗 Feeds into: </span><span style="color:#94a3b8;">AI Tutor (gap-specific lessons) + Interview Prep (company-matched mock). Your score on Stage 2 of this dashboard shows the current-vs-target rating for this module.</span>
+      </div>
+    </div>
+
+    <!-- Step 2: AI Tutor -->
+    <div class="tour-step-panel" id="tstep-2">
+      <div class="tour-step-tag" style="background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.3);color:var(--purple);">MODULE 2</div>
+      <div class="tour-step-title" style="color:var(--purple);">🤖 AI Tutor</div>
+      <div class="tour-step-desc">Not another YouTube lecture. The AI Tutor uses a <strong style="color:white;">Socratic method</strong> — it asks you questions to extract your own experiences, then teaches frameworks around your real stories. Starts in Hinglish and gradually builds English fluency so Cell E users aren't left behind.</div>
+      <div class="tour-how-box" style="border:1px solid rgba(168,85,247,0.2);">
+        <div class="tour-how-title" style="color:var(--purple);">HOW IT WORKS — STEP BY STEP</div>
+        <div class="tour-how-item">
+          <div class="tour-how-num" style="background:rgba(168,85,247,0.15);color:var(--purple);">1</div>
+          <div class="tour-how-text"><strong style="color:white;">Pick a skill gap</strong> from your CV Builder report — or choose from the library (Product Thinking, Case Solving, Communication, Data Literacy).</div>
+        </div>
+        <div class="tour-how-item">
+          <div class="tour-how-num" style="background:rgba(168,85,247,0.15);color:var(--purple);">2</div>
+          <div class="tour-how-text"><strong style="color:white;">The AI asks, not tells</strong> — "What problem did your college project solve?" It pulls authentic examples from your life and teaches around them.</div>
+        </div>
+        <div class="tour-how-item">
+          <div class="tour-how-num" style="background:rgba(168,85,247,0.15);color:var(--purple);">3</div>
+          <div class="tour-how-text"><strong style="color:white;">Hinglish → English progression</strong> — the tutor starts in your comfort language and transitions you over sessions. No shame, just growth.</div>
+        </div>
+        <div class="tour-how-item">
+          <div class="tour-how-num" style="background:rgba(168,85,247,0.15);color:var(--purple);">4</div>
+          <div class="tour-how-text"><strong style="color:white;">End of each lesson</strong> — a mini STAR story is generated from your real experience. This becomes raw material for Interview Prep.</div>
+        </div>
+      </div>
+      <div class="tour-synergy" style="background:rgba(168,85,247,0.05);border:1px solid rgba(168,85,247,0.2);">
+        <span style="color:var(--purple);font-weight:700;">🔗 Feeds into: </span><span style="color:#94a3b8;">Interview Prep (your STAR stories become simulation inputs). CV Builder auto-updates as you complete lessons. The loop compounds.</span>
+      </div>
+    </div>
+
+    <!-- Step 3: Interview Prep -->
+    <div class="tour-step-panel" id="tstep-3">
+      <div class="tour-step-tag" style="background:rgba(236,72,153,0.1);border:1px solid rgba(236,72,153,0.3);color:var(--magenta);">MODULE 3</div>
+      <div class="tour-step-title" style="color:var(--magenta);">🎙️ AI Interview Prep</div>
+      <div class="tour-step-desc">Generic mock interviews don't prepare you for <em>your</em> dream company's culture. Pehchaan replicates the exact dynamics of Zepto PM rounds, Swiggy ops interviews, Accenture case formats — with <strong style="color:white;">Speech Analysis AI</strong> that grades your pace, filler words, and confidence in real time.</div>
+      <div class="tour-how-box" style="border:1px solid rgba(236,72,153,0.2);">
+        <div class="tour-how-title" style="color:var(--magenta);">HOW IT WORKS — STEP BY STEP</div>
+        <div class="tour-how-item">
+          <div class="tour-how-num" style="background:rgba(236,72,153,0.15);color:var(--magenta);">1</div>
+          <div class="tour-how-text"><strong style="color:white;">Select your target company + role</strong> — the simulator loads that company's known question bank and interview culture.</div>
+        </div>
+        <div class="tour-how-item">
+          <div class="tour-how-num" style="background:rgba(236,72,153,0.15);color:var(--magenta);">2</div>
+          <div class="tour-how-text"><strong style="color:white;">Answer out loud or type</strong> — Speech AI tracks filler words ("um", "basically"), pace, and answer structure in real time.</div>
+        </div>
+        <div class="tour-how-item">
+          <div class="tour-how-num" style="background:rgba(236,72,153,0.15);color:var(--magenta);">3</div>
+          <div class="tour-how-text"><strong style="color:white;">Receive a round-specific debrief</strong> — not just "good answer." You get: fluency score, STAR completeness, keyword alignment to JD, and rewrite suggestions.</div>
+        </div>
+        <div class="tour-how-item">
+          <div class="tour-how-num" style="background:rgba(236,72,153,0.15);color:var(--magenta);">4</div>
+          <div class="tour-how-text"><strong style="color:white;">After 5 mocks</strong> — earn your Interview Readiness Certificate, shareable directly on LinkedIn. Your Recruiter-View Score updates to reflect the improvement.</div>
+        </div>
+      </div>
+      <div class="tour-synergy" style="background:rgba(236,72,153,0.05);border:1px solid rgba(236,72,153,0.2);">
+        <span style="color:var(--magenta);font-weight:700;">🔗 Feeds back into: </span><span style="color:#94a3b8;">CV Builder gets updated with new quantified achievements surfaced during mocks. AI Tutor gets flagged topics for reinforcement. The loop is complete.</span>
+      </div>
+    </div>
+
+    <!-- Step 4: How they connect -->
+    <div class="tour-step-panel" id="tstep-4">
+      <div class="tour-step-tag" style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);color:var(--gold);">THE FULL LOOP</div>
+      <div class="tour-step-title">🔗 How the 3 Modules Work Together</div>
+      <div class="tour-step-desc">No module is a standalone product. Each one feeds the next, creating a compound improvement loop that gets more powerful the more you use it.</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
+        <div style="background:#0a0a0a;border-radius:8px;padding:14px;border:1px solid #1e293b;display:flex;gap:14px;align-items:flex-start;">
+          <div style="font-size:22px;flex-shrink:0;">📄</div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--cyan);margin-bottom:4px;">CV Builder identifies your gaps</div>
+            <div style="font-size:11px;color:#64748b;line-height:1.6;">Your 58/100 Recruiter-View Score creates a prioritised gap list. This list is the input that personalises every other module — so you're never doing generic prep.</div>
+          </div>
+        </div>
+        <div style="text-align:center;color:#334155;font-size:18px;">↓</div>
+        <div style="background:#0a0a0a;border-radius:8px;padding:14px;border:1px solid #1e293b;display:flex;gap:14px;align-items:flex-start;">
+          <div style="font-size:22px;flex-shrink:0;">🤖</div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--purple);margin-bottom:4px;">AI Tutor fills the gaps through your own stories</div>
+            <div style="font-size:11px;color:#64748b;line-height:1.6;">Lessons are mapped to your specific CV gaps, not a generic syllabus. The Socratic method extracts real achievements you'd forgotten — turning them into powerful STAR narratives.</div>
+          </div>
+        </div>
+        <div style="text-align:center;color:#334155;font-size:18px;">↓</div>
+        <div style="background:#0a0a0a;border-radius:8px;padding:14px;border:1px solid #1e293b;display:flex;gap:14px;align-items:flex-start;">
+          <div style="font-size:22px;flex-shrink:0;">🎙️</div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--magenta);margin-bottom:4px;">Interview Prep stress-tests everything in simulation</div>
+            <div style="font-size:11px;color:#64748b;line-height:1.6;">Your STAR stories meet company-specific pressure. Speech AI grades delivery. Debrief surfaces new gaps and achievements, which loop back to update your CV and tutor path.</div>
+          </div>
+        </div>
+        <div style="text-align:center;color:#334155;font-size:18px;">↺</div>
+        <div style="background:rgba(16,185,129,0.06);border-radius:8px;padding:14px;border:1px solid rgba(16,185,129,0.25);text-align:center;">
+          <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:4px;">Result: Recruiter-View Score goes from 23 → 78+</div>
+          <div style="font-size:11px;color:#64748b;">ATS filters passed. Certificate earned. Talent Pool visible. Recruiter DMs follow.</div>
+        </div>
+      </div>
+      <div style="background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);border-radius:8px;padding:12px;font-size:12px;color:#94a3b8;line-height:1.6;">
+        <span style="color:var(--gold);font-weight:700;">💡 Pro tip: </span>Explore Stage 2 (The Toolkit) in the main dashboard to see the current vs target ratings for each module and exactly what "The One Change" looks like for Ananya.
+      </div>
+    </div>
+
+    <!-- Tour nav -->
+    <div class="tour-nav-row">
+      <button class="tour-nav-btn" id="tour-prev-btn" onclick="navTour(-1)" disabled>← Back</button>
+      <span class="tour-progress" id="tour-progress">Step 1 of 5</span>
+      <button class="tour-nav-btn" id="tour-next-btn" onclick="navTour(1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PSYCHOMETRIC MODAL
+═══════════════════════════════════════════ -->
+<div class="overlay-backdrop" id="psych-backdrop" onclick="closePsychBackdrop(event)">
+  <div class="psych-modal" onclick="event.stopPropagation()">
+    <button class="psych-close" onclick="closePsych()">✕ Close</button>
+
+    <!-- Intro screen -->
+    <div id="psych-intro" class="psych-phases active">
+      <div style="font-size:10px;color:var(--purple);letter-spacing:2px;font-weight:700;margin-bottom:6px;">APTITUDE + PSYCHOMETRIC TEST</div>
+      <div style="font-size:22px;font-weight:800;color:white;margin-bottom:6px;">Ready to Test the Waters?</div>
+      <div style="font-size:13px;color:#64748b;margin-bottom:20px;line-height:1.7;">
+        This 10-question assessment combines <span style="color:var(--purple);">aptitude questions</span> (logical, analytical) with <span style="color:var(--gold);">psychometric questions</span> (work style, motivations) to map your profile to real job roles — and surface the gaps standing between you and your dream job.
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;">
+        <div style="background:#0a0a0a;border:1px solid #1e293b;border-radius:8px;padding:12px;">
+          <div style="font-size:10px;color:var(--purple);font-weight:700;letter-spacing:1px;margin-bottom:6px;">YOU'LL DISCOVER</div>
+          <div style="font-size:11px;color:#94a3b8;line-height:1.8;">✓ Your top 3 suitable job roles<br>✓ Your aptitude strengths<br>✓ Skill gaps vs your dream role<br>✓ A personalised Pehchaan path</div>
+        </div>
+        <div style="background:#0a0a0a;border:1px solid #1e293b;border-radius:8px;padding:12px;">
+          <div style="font-size:10px;color:var(--gold);font-weight:700;letter-spacing:1px;margin-bottom:6px;">TEST FORMAT</div>
+          <div style="font-size:11px;color:#94a3b8;line-height:1.8;">⏱ ~5 minutes<br>📊 5 Aptitude questions<br>🧠 5 Psychometric questions<br>📋 Instant personalised report</div>
+        </div>
+      </div>
+      <button class="psych-submit" onclick="startPsych()">Begin Assessment →</button>
+    </div>
+
+    <!-- Questions screen -->
+    <div id="psych-questions" class="psych-phases">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
+        <div>
+          <div style="font-size:10px;color:var(--purple);font-weight:700;letter-spacing:1px;" id="psych-section-label">SECTION 1 — APTITUDE</div>
+          <div style="font-size:16px;font-weight:800;color:white;margin-top:2px;">Answer all questions</div>
+        </div>
+        <div style="font-size:11px;color:#475569;" id="psych-q-counter">Questions 1-5 of 10</div>
+      </div>
+
+      <!-- Aptitude Qs (shown first) -->
+      <div id="psych-apt-block">
+        <div class="psych-q">
+          <div class="psych-q-num">Q1 — APTITUDE</div>
+          <div class="psych-q-text">A train travels 60 km in 45 minutes. What is its speed in km/h?</div>
+          <div class="psych-options">
+            <button class="psych-option" onclick="selectOpt(this,'apt',0,0,false)">60 km/h</button>
+            <button class="psych-option" onclick="selectOpt(this,'apt',0,1,true)">80 km/h</button>
+            <button class="psych-option" onclick="selectOpt(this,'apt',0,2,false)">75 km/h</button>
+            <button class="psych-option" onclick="selectOpt(this,'apt',0,3,false)">90 km/h</button>
+          </div>
+        </div>
+        <div class="psych-q">
+          <div class="psych-q-num">Q2 — APTITUDE</div>
+          <div class="psych-q-text">If all Managers are Leaders, and some Leaders are Strategists, which conclusion is definitely true?</div>
+          <div class="psych-options">
+            <button class="psych-option" onclick="selectOpt(this,'apt',1,0,false)">All Managers are Strategists</button>
+            <button class="psych-option" onclick="selectOpt(this,'apt',1,1,false)">Some Strategists are Managers</button>
+            <button class="psych-option" onclick="selectOpt(this,'apt',1,2,true)">All Managers are Leaders</button>
+            <button class="psych-option" onclick="selectOpt(this,'apt',1,3,false)">No Managers are Strategists</button>
+          </div>
+        </div>
+        <div class="psych-q">
+          <div class="psych-q-num">Q3 — APTITUDE</div>
+          <div class="psych-q-text">A company's revenue grew from ₹40L to ₹52L. What is the percentage increase?</div>
+          <div class="psych-options">
+            <button class="psych-option" onclick="selectOpt(this,'apt',2,0,false)">20%</button>
+            <button class="psych-option" onclick="selectOpt(this,'apt',2,1,false)">25%</button>
+            <button class="psych-option" onclick="selectOpt(this,'apt',2,2,true)">30%</button>
+            <button class="psych-option" onclick="selectOpt(this,'apt',2,3,false)">32%</button>
+          </div>
+        </div>
+        <div class="psych-q">
+          <div class="psych-q-num">Q4 — APTITUDE</div>
+          <div class="psych-q-text">Which number comes next in the series? 2, 6, 12, 20, 30, __</div>
+          <div class="psych-options">
+            <button class="psych-option" onclick="selectOpt(this,'apt',3,0,false)">38</button>
+            <button class="psych-option" onclick="selectOpt(this,'apt',3,1,true)">42</button>
+            <button class="psych-option" onclick="selectOpt(this,'apt',3,2,false)">40</button>
+            <button class="psych-option" onclick="selectOpt(this,'apt',3,3,false)">36</button>
+          </div>
+        </div>
+        <div class="psych-q">
+          <div class="psych-q-num">Q5 — APTITUDE</div>
+          <div class="psych-q-text">You have data showing user drop-off at checkout. What is your FIRST step?</div>
+          <div class="psych-options">
+            <button class="psych-option" onclick="selectOpt(this,'apt',4,0,false)">Redesign the UI immediately</button>
+            <button class="psych-option" onclick="selectOpt(this,'apt',4,1,true)">Segment drop-off by user type and funnel stage</button>
+            <button class="psych-option" onclick="selectOpt(this,'apt',4,2,false)">Run an A/B test on the CTA button</button>
+            <button class="psych-option" onclick="selectOpt(this,'apt',4,3,false)">Ask customer support for feedback</button>
+          </div>
+        </div>
+        <button class="psych-submit" onclick="showPsychoSection()" id="apt-submit-btn" disabled>Continue to Psychometric Section →</button>
+      </div>
+
+      <!-- Psychometric Qs -->
+      <div id="psych-psy-block" style="display:none;">
+        <div style="background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:11px;color:#94a3b8;">
+          <span style="color:var(--gold);font-weight:700;">Note: </span>There are no right or wrong answers here. Pick what genuinely resonates with you.
+        </div>
+        <div class="psych-q">
+          <div class="psych-q-num">Q6 — PSYCHOMETRIC</div>
+          <div class="psych-q-text">When working on a group project, you naturally tend to…</div>
+          <div class="psych-options">
+            <button class="psych-option" onclick="selectPsyOpt(this,6,0)">Take charge and define the plan upfront</button>
+            <button class="psych-option" onclick="selectPsyOpt(this,6,1)">Dive into the data and surface insights</button>
+            <button class="psych-option" onclick="selectPsyOpt(this,6,2)">Make sure everyone feels heard and aligned</button>
+            <button class="psych-option" onclick="selectPsyOpt(this,6,3)">Build or create the actual deliverable</button>
+          </div>
+        </div>
+        <div class="psych-q">
+          <div class="psych-q-num">Q7 — PSYCHOMETRIC</div>
+          <div class="psych-q-text">What kind of work excites you the most?</div>
+          <div class="psych-options">
+            <button class="psych-option" onclick="selectPsyOpt(this,7,0)">Pitching ideas and convincing stakeholders</button>
+            <button class="psych-option" onclick="selectPsyOpt(this,7,1)">Solving complex puzzles with data</button>
+            <button class="psych-option" onclick="selectPsyOpt(this,7,2)">Building systems that scale efficiently</button>
+            <button class="psych-option" onclick="selectPsyOpt(this,7,3)">Supporting people to grow and succeed</button>
+          </div>
+        </div>
+        <div class="psych-q">
+          <div class="psych-q-num">Q8 — PSYCHOMETRIC</div>
+          <div class="psych-q-text">When faced with a setback at work, you usually…</div>
+          <div class="psych-options">
+            <button class="psych-option" onclick="selectPsyOpt(this,8,0)">Regroup, re-prioritise, and push harder</button>
+            <button class="psych-option" onclick="selectPsyOpt(this,8,1)">Analyse what went wrong before moving on</button>
+            <button class="psych-option" onclick="selectPsyOpt(this,8,2)">Talk it through with the team</button>
+            <button class="psych-option" onclick="selectPsyOpt(this,8,3)">Take time to reflect quietly before reacting</button>
+          </div>
+        </div>
+        <div class="psych-q">
+          <div class="psych-q-num">Q9 — PSYCHOMETRIC</div>
+          <div class="psych-q-text">Which environment do you thrive in?</div>
+          <div class="psych-options">
+            <button class="psych-option" onclick="selectPsyOpt(this,9,0)">Fast-paced startup with shifting priorities</button>
+            <button class="psych-option" onclick="selectPsyOpt(this,9,1)">Structured corporate with clear processes</button>
+            <button class="psych-option" onclick="selectPsyOpt(this,9,2)">Collaborative team with shared ownership</button>
+            <button class="psych-option" onclick="selectPsyOpt(this,9,3)">Autonomous work with minimal oversight</button>
+          </div>
+        </div>
+        <div class="psych-q">
+          <div class="psych-q-num">Q10 — PSYCHOMETRIC</div>
+          <div class="psych-q-text">What does success look like to you in 5 years?</div>
+          <div class="psych-options">
+            <button class="psych-option" onclick="selectPsyOpt(this,10,0)">Leading a team or business unit</button>
+            <button class="psych-option" onclick="selectPsyOpt(this,10,1)">Being the go-to expert in my domain</button>
+            <button class="psych-option" onclick="selectPsyOpt(this,10,2)">Having built something from scratch</button>
+            <button class="psych-option" onclick="selectPsyOpt(this,10,3)">Making a measurable impact on people's lives</button>
+          </div>
+        </div>
+        <button class="psych-submit" onclick="showResults()" id="psy-submit-btn" disabled>Generate My Career Report →</button>
+      </div>
+    </div>
+
+    <!-- Results screen -->
+    <div id="psych-results" class="psych-phases">
+      <div style="font-size:10px;color:var(--green);font-weight:700;letter-spacing:1px;margin-bottom:6px;">✓ ASSESSMENT COMPLETE</div>
+      <div style="font-size:20px;font-weight:800;color:white;margin-bottom:4px;" id="res-headline">Your Career Profile</div>
+      <div style="font-size:12px;color:#64748b;margin-bottom:20px;" id="res-subline">Based on your aptitude score and work-style preferences</div>
+
+      <!-- Aptitude score bar -->
+      <div class="psych-section-title">APTITUDE SCORE</div>
+      <div class="psych-result-bar">
+        <div class="psych-result-label">
+          <span style="color:#e2e8f0;" id="apt-score-label">Analytical Aptitude</span>
+          <span style="color:var(--cyan);" id="apt-score-pct">—</span>
+        </div>
+        <div class="psych-result-track"><div class="psych-result-fill" id="apt-fill" style="background:var(--cyan);"></div></div>
+      </div>
+
+      <!-- Trait bars -->
+      <div class="psych-section-title" style="margin-top:12px;">YOUR WORK-STYLE PROFILE</div>
+      <div id="trait-bars"></div>
+
+      <!-- Role matches -->
+      <div class="psych-section-title" style="margin-top:12px;">TOP ROLE MATCHES</div>
+      <div id="role-cards"></div>
+
+      <!-- Strengths & Gaps -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;">
+        <div>
+          <div class="psych-section-title">YOUR STRENGTHS</div>
+          <div id="strength-pills"></div>
+        </div>
+        <div>
+          <div class="psych-section-title">GAPS TO CLOSE</div>
+          <div id="gap-pills"></div>
+        </div>
+      </div>
+
+      <!-- Pehchaan recommendation -->
+      <div style="background:rgba(168,85,247,0.06);border:1px solid rgba(168,85,247,0.25);border-radius:8px;padding:14px;margin-top:16px;">
+        <div style="font-size:10px;color:var(--purple);font-weight:700;letter-spacing:1px;margin-bottom:6px;">YOUR PERSONALISED PEHCHAAN PATH</div>
+        <div style="font-size:12px;color:#94a3b8;line-height:1.7;" id="pehchaan-path">—</div>
+      </div>
+
+      <button class="retake-btn" onclick="resetPsych()">↺ Retake Assessment</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div>
+      <div class="brand"><span class="cyan">PEHCHAAN</span><span class="grey">.ME</span></div>
+      <div class="brand-sub">ROUND 2 STRATEGY ARTIFACT · CASE CLOSERZ · CONSULTATHON 5.0</div>
+    </div>
+    <div class="header-badge">Following: <b>Ananya Singh</b> · Cell B · VJTI Mumbai</div>
+  </div>
+</div>
+
+<!-- JOURNEY NAV -->
+<div class="journey-nav">
+  <div class="stages-row">
+    <div class="stage-btn-wrap">
+      <button class="stage-btn active" onclick="goToStage(0)">
+        <div class="stage-icon">🧱</div>
+        <div class="stage-num">STAGE 1</div>
+        <div class="stage-label">The Wall</div>
+        <div class="stage-sub">Executive Summary & Market Gap</div>
+      </button>
+      <span class="stage-arrow">›</span>
+    </div>
+    <div class="stage-btn-wrap">
+      <button class="stage-btn" onclick="goToStage(1)">
+        <div class="stage-icon">🛠️</div>
+        <div class="stage-num">STAGE 2</div>
+        <div class="stage-label">The Toolkit</div>
+        <div class="stage-sub">Product Ratings & The One Change</div>
+      </button>
+      <span class="stage-arrow">›</span>
+    </div>
+    <div class="stage-btn-wrap">
+      <button class="stage-btn" onclick="goToStage(2)">
+        <div class="stage-icon">⚡</div>
+        <div class="stage-num">STAGE 3</div>
+        <div class="stage-label">The Breakthrough</div>
+        <div class="stage-sub">Segment Strategy & Competitors</div>
+      </button>
+      <span class="stage-arrow">›</span>
+    </div>
+    <div class="stage-btn-wrap">
+      <button class="stage-btn" onclick="goToStage(3)">
+        <div class="stage-icon">🌐</div>
+        <div class="stage-num">STAGE 4</div>
+        <div class="stage-label">The Network</div>
+        <div class="stage-sub">GTM, Pricing & Viral Loops</div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content-wrap">
+  <!-- Stage Header -->
+  <div class="stage-header">
+    <div class="stage-header-row">
+      <span class="stage-header-icon" id="hdr-icon">🧱</span>
+      <div>
+        <div class="stage-header-num" id="hdr-num">STAGE 1 OF 4</div>
+        <div class="stage-header-title" id="hdr-title">The Wall</div>
+      </div>
+      <div class="stage-header-badge" id="hdr-sub">Executive Summary & Market Gap</div>
+    </div>
+    <div class="stage-header-divider"></div>
+  </div>
+
+  <!-- ═══ STAGE 0: THE WALL ═══ -->
+  <div class="stage-panel active" id="stage-0">
+    <!-- Ananya Card -->
+    <div class="card glow">
+      <div class="ananya-row">
+        <div class="ananya-avatar">👩‍🎓</div>
+        <div class="ananya-info">
+          <div class="ananya-name">Ananya Singh</div>
+          <div class="ananya-sub">B.Tech | VJTI Mumbai | Final Year | Cell B "Sweet Spot"</div>
+          <div class="ananya-quote">
+            <span class="red-label">The Brand Ceiling: </span>"Recruiters visit the IITs first. When they see my college name, they assume 'Support roles only.' I have the same problem-solving skills as an IITian — but I'm invisible to ATS filters."
+          </div>
+        </div>
+        <div class="vis-score-wrap">
+          <div class="vis-score-ring">
+            <svg width="100" height="100" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#1e293b" stroke-width="8"/>
+              <circle id="vis-ring" cx="50" cy="50" r="40" fill="none" stroke="#ef4444" stroke-width="8"
+                stroke-dasharray="251.3" stroke-dashoffset="251.3"
+                stroke-linecap="round"
+                style="transition:stroke-dashoffset 1.5s ease; filter:drop-shadow(0 0 8px #ef4444);"/>
+            </svg>
+            <div class="vis-score-center">
+              <div class="vis-score-num" style="color:var(--red);" id="vis-num">0</div>
+              <div class="vis-score-label">Visibility Score</div>
+            </div>
+          </div>
+          <div class="vis-warn ats-warn">⚠ ATS Invisible</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-val" style="color:#64748b;">38.5M</div>
+        <div class="stat-label">Total Enrolled Students (TAM)</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-val" style="color:var(--cyan);">17M</div>
+        <div class="stat-label">Tier 2 SAM (Cells B+E)</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-val" style="color:var(--purple);">5.1M</div>
+        <div class="stat-label">SOM (30% penetration, 3yr)</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-val" style="color:var(--green);">₹510Cr</div>
+        <div class="stat-label">Annual Revenue Opportunity</div>
+      </div>
+    </div>
+
+    <!-- 3-column insight cards -->
+    <div class="grid-3">
+      <div class="card red bl-red" style="border-color:var(--red);">
+        <div style="color:var(--red);font-weight:700;font-size:12px;margin-bottom:8px;">THE STRUCTURAL PROBLEM</div>
+        <div style="color:#e2e8f0;font-size:12px;line-height:1.6;">
+          India produces <span style="color:var(--cyan);font-weight:700;">1.5M engineering</span> + <span style="color:var(--cyan);font-weight:700;">400K MBA</span> graduates annually. Most from Tier 2/3 enter the workforce with zero structured career support. ATS auto-rejects on college brand — not capability.
+        </div>
+      </div>
+      <div class="card bl-cyan" style="border-color:var(--cyan);">
+        <div style="color:var(--cyan);font-weight:700;font-size:12px;margin-bottom:8px;">THE INSIGHT</div>
+        <div style="color:#e2e8f0;font-size:12px;line-height:1.6;">
+          The problem is NOT lack of skill. It is <span style="color:var(--cyan);font-weight:700;">lack of credible proof of skill.</span> Pehchaan's value is transforming "Unfiltered Aspirants" into "Verified Professionals" — one Recruiter-View Score at a time.
+        </div>
+      </div>
+      <div class="card green bl-green" style="border-color:var(--green);">
+        <div style="color:var(--green);font-weight:700;font-size:12px;margin-bottom:8px;">THE OPPORTUNITY</div>
+        <div style="color:#e2e8f0;font-size:12px;line-height:1.6;">
+          Cell B+E combined represent <span style="color:var(--purple);font-weight:700;">17M students</span> with WTP of ₹400-1,500 and motivation to pay for placement edges. Highest aspiration × Highest unmet need = Maximum willingness.
+        </div>
+      </div>
+    </div>
+
+    <!-- 6-cell matrix -->
+    <div>
+      <div class="section-title">6-CELL SEGMENT MATRIX OVERVIEW</div>
+      <div class="grid-3">
+        <div class="cell-card" style="border:1px solid rgba(71,85,105,0.6);border-left:3px solid #475569;">
+          <div class="cell-name" style="color:#475569;">Cell A (T1 Eng)</div>
+          <div class="cell-info">TAM: 1.17M | WTP: ₹1,500+</div>
+          <div class="cell-rating" style="color:#475569;">Rating: 3/5</div>
+        </div>
+        <div class="cell-card" style="border:1px solid rgba(0,210,255,0.6);border-left:3px solid var(--cyan);box-shadow:0 0 16px rgba(0,210,255,0.12);">
+          <div class="cell-name" style="color:var(--cyan);">Cell B (T2 Eng) ★</div>
+          <div class="cell-info">TAM: 6.00M | WTP: ₹800-1,500</div>
+          <div class="cell-rating" style="color:var(--cyan);">Rating: 5/5</div>
+        </div>
+        <div class="cell-card" style="border:1px solid rgba(71,85,105,0.6);border-left:3px solid #475569;">
+          <div class="cell-name" style="color:#475569;">Cell C (T3 Eng)</div>
+          <div class="cell-info">TAM: 6.00M | WTP: ₹300-800</div>
+          <div class="cell-rating" style="color:#475569;">Rating: 3/5</div>
+        </div>
+        <div class="cell-card" style="border:1px solid rgba(71,85,105,0.6);border-left:3px solid #475569;">
+          <div class="cell-name" style="color:#475569;">Cell D (T1 Non-E)</div>
+          <div class="cell-info">TAM: 2.50M | WTP: ₹1,000+</div>
+          <div class="cell-rating" style="color:#475569;">Rating: 3/5</div>
+        </div>
+        <div class="cell-card" style="border:1px solid rgba(168,85,247,0.6);border-left:3px solid var(--purple);box-shadow:0 0 16px rgba(168,85,247,0.12);">
+          <div class="cell-name" style="color:var(--purple);">Cell E (T2 Non-E) ★</div>
+          <div class="cell-info">TAM: 11.00M | WTP: ₹400-1,000</div>
+          <div class="cell-rating" style="color:var(--purple);">Rating: 4/5</div>
+        </div>
+        <div class="cell-card" style="border:1px solid rgba(51,65,85,0.6);border-left:3px solid #334155;">
+          <div class="cell-name" style="color:#334155;">Cell F (T3 Non-E)</div>
+          <div class="cell-info">TAM: 10.40M | WTP: ₹49-299</div>
+          <div class="cell-rating" style="color:#334155;">Rating: 2/5</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STAGE 1: THE TOOLKIT ═══ -->
+  <div class="stage-panel" id="stage-1">
+    <!-- Module Tabs -->
+    <div class="module-tabs">
+      <button class="module-tab active" style="border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 20px rgba(0,210,255,0.2);" onclick="selectModule(0)">📄 CV Builder</button>
+      <button class="module-tab" onclick="selectModule(1)">🤖 AI Tutor</button>
+      <button class="module-tab" onclick="selectModule(2)">🎙️ AI Interview Prep</button>
+    </div>
+
+    <!-- Module 0: CV Builder -->
+    <div class="module-detail active" id="mod-0">
+      <div class="card glow">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;">
+          <div>
+            <div style="font-size:20px;font-weight:800;color:var(--cyan);margin-bottom:8px;">📄 CV Builder</div>
+            <div style="margin-bottom:6px;"><span style="color:#94a3b8;font-size:12px;">Current effectiveness for Ananya (Cell B): </span>
+              <div class="stars">
+                <span class="star" style="color:var(--cyan);text-shadow:0 0 8px var(--cyan);">★</span><span class="star" style="color:var(--cyan);text-shadow:0 0 8px var(--cyan);">★</span><span class="star" style="color:var(--cyan);text-shadow:0 0 8px var(--cyan);">★</span><span class="star off">★</span><span class="star off">★</span>
+                <span class="star-count">3/5</span>
+              </div>
+            </div>
+            <div style="color:#94a3b8;font-size:12px;">Target after "One Change":
+              <div class="stars">
+                <span class="star" style="color:var(--cyan);text-shadow:0 0 8px var(--cyan);">★</span><span class="star" style="color:var(--cyan);text-shadow:0 0 8px var(--cyan);">★</span><span class="star" style="color:var(--cyan);text-shadow:0 0 8px var(--cyan);">★</span><span class="star" style="color:var(--cyan);text-shadow:0 0 8px var(--cyan);">★</span><span class="star" style="color:var(--cyan);text-shadow:0 0 8px var(--cyan);">★</span>
+                <span class="star-count">5/5</span>
+              </div>
+            </div>
+          </div>
+          <div class="ananya-exp-box" style="border:1px solid var(--cyan);">
+            <div class="ananya-exp-title" style="color:var(--cyan);">ANANYA'S EXPERIENCE</div>
+            <div class="ananya-exp-text">"Ananya uploads her CV for a Zepto PM role. The AI flags 6 critical gaps — missing quantified impact, weak JD keyword alignment, and STAR-method gaps. She gets 4 free AI Tutor lessons mapped exactly to her gaps."</div>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card red bl-red" style="border-color:var(--red);">
+          <div style="color:var(--red);font-weight:700;font-size:12px;letter-spacing:1px;margin-bottom:12px;">⚠ CURRENT GAPS</div>
+          <div class="pain-item"><div class="pain-dot">✕</div><div class="pain-text">Template sameness — all CVs look identical to ATS</div></div>
+          <div class="pain-item"><div class="pain-dot">✕</div><div class="pain-text">No ATS checkpoint before export (23 filters unchecked)</div></div>
+          <div class="pain-item"><div class="pain-dot">✕</div><div class="pain-text">Generic feedback, not benchmarked to any specific JD</div></div>
+        </div>
+        <div class="card glow bl-cyan" style="border-color:var(--cyan);">
+          <div style="color:var(--cyan);font-weight:700;font-size:12px;letter-spacing:1px;margin-bottom:8px;">🎯 THE ONE CHANGE</div>
+          <div style="font-size:14px;font-weight:700;color:white;margin-bottom:10px;">23-Point ATS Checkpoint + Recruiter-View Score</div>
+          <div style="font-size:12px;color:#94a3b8;line-height:1.6;margin-bottom:10px;">Instead of generic feedback, Ananya's CV is scored against Zepto/Swiggy's actual hiring bar. A '58/100 score with a visual gap map' converts abstract aspiration into a measurable, closeable gap. This is the primary paid conversion lever.</div>
+          <div class="impact-badge" style="background:rgba(0,210,255,0.08);border:1px solid rgba(0,210,255,0.3);color:var(--cyan);">📈 Expected Impact: +20% onboarding activation, +15% CV-to-interview conversion</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Module 1: AI Tutor -->
+    <div class="module-detail" id="mod-1">
+      <div class="card" style="border-color:var(--purple);box-shadow:0 0 24px rgba(168,85,247,0.2);">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;">
+          <div>
+            <div style="font-size:20px;font-weight:800;color:var(--purple);margin-bottom:8px;">🤖 AI Tutor</div>
+            <div style="margin-bottom:6px;"><span style="color:#94a3b8;font-size:12px;">Current effectiveness: </span>
+              <div class="stars"><span class="star" style="color:var(--purple);">★</span><span class="star" style="color:var(--purple);">★</span><span class="star" style="color:var(--purple);">★</span><span class="star off">★</span><span class="star off">★</span><span class="star-count">3/5</span></div>
+            </div>
+            <div style="color:#94a3b8;font-size:12px;">Target: <div class="stars"><span class="star" style="color:var(--purple);">★</span><span class="star" style="color:var(--purple);">★</span><span class="star" style="color:var(--purple);">★</span><span class="star" style="color:var(--purple);">★</span><span class="star" style="color:var(--purple);">★</span><span class="star-count">5/5</span></div></div>
+          </div>
+          <div class="ananya-exp-box" style="border:1px solid var(--purple);">
+            <div class="ananya-exp-title" style="color:var(--purple);">ANANYA'S EXPERIENCE</div>
+            <div class="ananya-exp-text">"Ananya chooses 'Product Thinking' course. The AI Tutor uses a Socratic sequence: asks about her college fest project, extracts a 'reduced cost by 18%' insight she'd forgotten, then teaches the STAR method around her own real story."</div>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card red bl-red" style="border-color:var(--red);">
+          <div style="color:var(--red);font-weight:700;font-size:12px;letter-spacing:1px;margin-bottom:12px;">⚠ CURRENT GAPS</div>
+          <div class="pain-item"><div class="pain-dot">✕</div><div class="pain-text">Generic textbook tips — not Socratic, not extractive</div></div>
+          <div class="pain-item"><div class="pain-dot">✕</div><div class="pain-text">Heavy English creates hesitation for Cell E users (Vikram's blocker)</div></div>
+          <div class="pain-item"><div class="pain-dot">✕</div><div class="pain-text">Zero real corporate scenario exposure for Tier 2 students</div></div>
+        </div>
+        <div class="card" style="border-color:var(--purple);border-left:3px solid var(--purple);box-shadow:0 0 24px rgba(168,85,247,0.15);">
+          <div style="color:var(--purple);font-weight:700;font-size:12px;letter-spacing:1px;margin-bottom:8px;">🎯 THE ONE CHANGE</div>
+          <div style="font-size:14px;font-weight:700;color:white;margin-bottom:10px;">Hinglish Progression + Socratic Coaching</div>
+          <div style="font-size:12px;color:#94a3b8;line-height:1.6;margin-bottom:10px;">Sessions begin in Hindi/regional language and gradually increase English complexity as concepts are mastered. Socratic AI asks 'What specific achievement in your internship are you most proud of?' — instead of just giving answers.</div>
+          <div class="impact-badge" style="background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.3);color:var(--purple);">📈 Expected Impact: +25% lesson completion rate, +30% baseline interview readiness score</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Module 2: AI Interview Prep -->
+    <div class="module-detail" id="mod-2">
+      <div class="card" style="border-color:var(--magenta);box-shadow:0 0 24px rgba(236,72,153,0.2);">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;">
+          <div>
+            <div style="font-size:20px;font-weight:800;color:var(--magenta);margin-bottom:8px;">🎙️ AI Interview Prep</div>
+            <div style="margin-bottom:6px;"><span style="color:#94a3b8;font-size:12px;">Current effectiveness: </span>
+              <div class="stars"><span class="star" style="color:var(--magenta);">★</span><span class="star" style="color:var(--magenta);">★</span><span class="star" style="color:var(--magenta);">★</span><span class="star off">★</span><span class="star off">★</span><span class="star-count">3/5</span></div>
+            </div>
+            <div style="color:#94a3b8;font-size:12px;">Target: <div class="stars"><span class="star" style="color:var(--magenta);">★</span><span class="star" style="color:var(--magenta);">★</span><span class="star" style="color:var(--magenta);">★</span><span class="star" style="color:var(--magenta);">★</span><span class="star" style="color:var(--magenta);">★</span><span class="star-count">5/5</span></div></div>
+          </div>
+          <div class="ananya-exp-box" style="border:1px solid var(--magenta);">
+            <div class="ananya-exp-title" style="color:var(--magenta);">ANANYA'S EXPERIENCE</div>
+            <div class="ananya-exp-text">"Ananya runs a Zepto PM mock. The AI simulates the infamous 'Why should we pick VJTI over an IITian?' question. Speech AI flags 'um' appearing 12 times. She runs the mock 3x. By round 3, she's at 8.2/10 fluency score."</div>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card red bl-red" style="border-color:var(--red);">
+          <div style="color:var(--red);font-weight:700;font-size:12px;letter-spacing:1px;margin-bottom:12px;">⚠ CURRENT GAPS</div>
+          <div class="pain-item"><div class="pain-dot">✕</div><div class="pain-text">Simulations lack company-specific dynamics (generic, not Zepto-style)</div></div>
+          <div class="pain-item"><div class="pain-dot">✕</div><div class="pain-text">Feedback is text-heavy, doesn't address delivery or filler words</div></div>
+          <div class="pain-item"><div class="pain-dot">✕</div><div class="pain-text">Answers feel scripted — won't pass a sharp hiring manager</div></div>
+        </div>
+        <div class="card" style="border-color:var(--magenta);border-left:3px solid var(--magenta);box-shadow:0 0 24px rgba(236,72,153,0.15);">
+          <div style="color:var(--magenta);font-weight:700;font-size:12px;letter-spacing:1px;margin-bottom:8px;">🎯 THE ONE CHANGE</div>
+          <div style="font-size:14px;font-weight:700;color:white;margin-bottom:10px;">Company-Specific Adaptive Simulations + Speech Analysis AI</div>
+          <div style="font-size:12px;color:#94a3b8;line-height:1.6;margin-bottom:10px;">Replicates exact interview styles of Swiggy, Zepto, Accenture. Speech Analysis AI gives real-time grading on pace, clarity, and filler words. Behavioral Story Builder creates non-scripted STAR narratives from Ananya's own experiences.</div>
+          <div class="impact-badge" style="background:rgba(236,72,153,0.08);border:1px solid rgba(236,72,153,0.3);color:var(--magenta);">📈 Expected Impact: +20% conversion from mock to actual interview, +15% confidence uplift</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pedagogy Toggle -->
+    <div class="card grey">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+        <div class="section-title" style="margin-bottom:0;">PEDAGOGY TOGGLE: WHY ACTIVE SOCRATIC BEATS PASSIVE YOUTUBE</div>
+        <button class="toggle-btn" id="ped-btn" onclick="togglePedagogy()">Show Comparison</button>
+      </div>
+      <div class="pedagogy-content" id="ped-content">
+        <div class="ped-col">
+          <div class="ped-title" style="color:#475569;">PASSIVE (Old Ananya - YouTube)</div>
+          <div class="ped-item"><span style="color:var(--red);">✕</span> Binge-watches CareerWali videos without applying</div>
+          <div class="ped-item"><span style="color:var(--red);">✕</span> Gets generic CV tips that 10K others got</div>
+          <div class="ped-item"><span style="color:var(--red);">✕</span> One-size-fits-all templates = ATS rejection</div>
+          <div class="ped-item"><span style="color:var(--red);">✕</span> No feedback loop = no growth signal</div>
+        </div>
+        <div class="ped-col active-col">
+          <div class="ped-title" style="color:var(--cyan);">ACTIVE (Pehchaan - Socratic AI)</div>
+          <div class="ped-item"><span style="color:var(--green);text-shadow:0 0 8px var(--green);">✓</span> AI asks 'What problem did you solve?' - forces extraction</div>
+          <div class="ped-item"><span style="color:var(--green);text-shadow:0 0 8px var(--green);">✓</span> JD-specific gap analysis - Zepto's bar, not a template</div>
+          <div class="ped-item"><span style="color:var(--green);text-shadow:0 0 8px var(--green);">✓</span> Recruiter-View Score: her specific college brand ceiling, quantified</div>
+          <div class="ped-item"><span style="color:var(--green);text-shadow:0 0 8px var(--green);">✓</span> Real mock feedback per simulation = compound skill growth</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STAGE 2: THE BREAKTHROUGH ═══ -->
+  <div class="stage-panel" id="stage-2">
+    <!-- Ananya's competitive journey -->
+    <div class="card glow">
+      <div class="section-title" style="margin-bottom:12px;">ANANYA'S COMPETITIVE JOURNEY — WHY SHE CHOSE PEHCHAAN</div>
+      <div class="journey-cards">
+        <div class="journey-card" style="border-color:#3b82f6;">
+          <div class="journey-card-title" style="color:#3b82f6;">SpeakX</div>
+          <div class="journey-card-reason">"Only improved my fluency. Didn't help with my CV or Zepto-style mocks."</div>
+          <div class="journey-verdict" style="background:rgba(59,130,246,0.15);color:#3b82f6;">Too narrow</div>
+        </div>
+        <div class="journey-card" style="border-color:#0077b5;">
+          <div class="journey-card-title" style="color:#0077b5;">LinkedIn</div>
+          <div class="journey-card-reason">"My profile had 0 engagement. The algorithm ignores VJTI students."</div>
+          <div class="journey-verdict" style="background:rgba(0,119,181,0.15);color:#0077b5;">Too elite</div>
+        </div>
+        <div class="journey-card" style="border-color:var(--cyan);">
+          <div class="journey-card-title" style="color:var(--cyan);">Pehchaan</div>
+          <div class="journey-card-reason">"First platform to show me exactly what Zepto's hiring bar looks like. My 58/100 gap map made it real."</div>
+          <div class="journey-verdict" style="background:rgba(0,210,255,0.15);color:var(--cyan);">PERFECT FIT</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Competitor Map -->
+    <div>
+      <div class="section-title">INTERACTIVE COMPETITOR MAP — CLICK FOR GAP ANALYSIS</div>
+      <div class="grid-2">
+        <!-- SpeakX -->
+        <div class="comp-card" onclick="toggleComp(this,'#3b82f6')" style="--comp-color:#3b82f6;">
+          <div class="comp-name" style="color:#3b82f6;">SpeakX</div>
+          <div class="comp-summary">AI English Speaking Practice - gamified lessons, pronunciation feedback</div>
+          <div class="comp-scores-row">
+            <div class="comp-scores">
+              <div class="comp-score-badge" style="background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.3);color:#3b82f6;">CV: 1/5</div>
+              <div class="comp-score-badge" style="background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.3);color:#3b82f6;">Learning: 2/5</div>
+              <div class="comp-score-badge" style="background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.3);color:#3b82f6;">Interview: 1/5</div>
+              <div class="comp-score-badge" style="background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.3);color:#3b82f6;">Pricing: 4/5</div>
+              <div class="comp-score-badge" style="background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.3);color:#3b82f6;">Hinglish: 3/5</div>
+            </div>
+          </div>
+          <div class="comp-detail">
+            <div class="comp-gap">GAP: English communication ONLY. No CV, no career pathway, no hiring signal. 3.2★ Play Store - users complain 'doesn't actually help with job prep.'</div>
+            <div class="comp-edge">🎯 Pehchaan Edge: Pehchaan is a Career OS. SpeakX is one room. We include Socratic fluency + placement outcomes.</div>
+          </div>
+        </div>
+        <!-- Supernova -->
+        <div class="comp-card" onclick="toggleComp(this,'#a855f7')" style="--comp-color:#a855f7;">
+          <div class="comp-name" style="color:#a855f7;">Supernova</div>
+          <div class="comp-summary">AI English Communication App focused on spoken fluency for Indian users</div>
+          <div class="comp-scores-row">
+            <div class="comp-scores">
+              <div class="comp-score-badge" style="background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.3);color:#a855f7;">CV: 1/5</div>
+              <div class="comp-score-badge" style="background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.3);color:#a855f7;">Learning: 2/5</div>
+              <div class="comp-score-badge" style="background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.3);color:#a855f7;">Interview: 2/5</div>
+              <div class="comp-score-badge" style="background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.3);color:#a855f7;">Pricing: 4/5</div>
+              <div class="comp-score-badge" style="background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.3);color:#a855f7;">Hinglish: 3/5</div>
+            </div>
+          </div>
+          <div class="comp-detail">
+            <div class="comp-gap">GAP: Communication-only scope. No CV, no recruiter signal, no learning path. Reddit threads: 'Pretty UI but no job outcomes after 3 months.'</div>
+            <div class="comp-edge">🎯 Pehchaan Edge: Pehchaan provides recruiter-calibrated credentialing. Supernova just polishes speech.</div>
+          </div>
+        </div>
+        <!-- Jack & Jill -->
+        <div class="comp-card" onclick="toggleComp(this,'#10b981')" style="--comp-color:#10b981;">
+          <div class="comp-name" style="color:#10b981;">Jack & Jill (UK)</div>
+          <div class="comp-summary">Two-sided AI recruitment platform - 'Jack' coaches, 'Jill' sources for employers</div>
+          <div class="comp-scores-row">
+            <div class="comp-scores">
+              <div class="comp-score-badge" style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);color:#10b981;">CV: 3/5</div>
+              <div class="comp-score-badge" style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);color:#10b981;">Learning: 1/5</div>
+              <div class="comp-score-badge" style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);color:#10b981;">Interview: 3/5</div>
+              <div class="comp-score-badge" style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#64748b;">Pricing: 1/5</div>
+              <div class="comp-score-badge" style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#64748b;">Hinglish: 1/5</div>
+            </div>
+          </div>
+          <div class="comp-detail">
+            <div class="comp-gap">GAP: Placement-first, not development-first. Priced for UK market. Doesn't serve India's ₹200-2,000 WTP or Tier 2 context at all.</div>
+            <div class="comp-edge">🎯 Pehchaan Edge: Pehchaan builds from development up. J&J starts from placement down. We win on journey, trust, and price.</div>
+          </div>
+        </div>
+        <!-- LinkedIn -->
+        <div class="comp-card" onclick="toggleComp(this,'#0077b5')" style="--comp-color:#0077b5;">
+          <div class="comp-name" style="color:#0077b5;">LinkedIn</div>
+          <div class="comp-summary">Professional networking + LinkedIn Learning courses</div>
+          <div class="comp-scores-row">
+            <div class="comp-scores">
+              <div class="comp-score-badge" style="background:rgba(0,119,181,0.12);border:1px solid rgba(0,119,181,0.3);color:#0077b5;">CV: 4/5</div>
+              <div class="comp-score-badge" style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#64748b;">Learning: 2/5</div>
+              <div class="comp-score-badge" style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#64748b;">Interview: 2/5</div>
+              <div class="comp-score-badge" style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#64748b;">Pricing: 2/5</div>
+              <div class="comp-score-badge" style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#64748b;">Hinglish: 1/5</div>
+            </div>
+          </div>
+          <div class="comp-detail">
+            <div class="comp-gap">GAP: Built for elite professionals. Tier 2 students are invisible here. Algorithm rewards Tier 1 brand — reinforces the very ceiling Ananya is trying to break.</div>
+            <div class="comp-edge">🎯 Pehchaan Edge: Pehchaan is built for Ananya. LinkedIn is built for IITians who don't need help.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6-Cell Matrix -->
+    <div>
+      <div class="section-title">6-CELL MATRIX — STRATEGIC LOGIC: WHY ANANYA'S CELL B HAS HIGHEST WTP</div>
+      <div class="grid-3">
+        <div class="cell-matrix-card" style="border-color:#475569;">
+          <div class="cell-big" style="color:#475569;">Cell A</div>
+          <div class="cell-tier">T1 Eng</div>
+          <div class="stars"><span class="star" style="color:#475569;">★</span><span class="star" style="color:#475569;">★</span><span class="star" style="color:#475569;">★</span><span class="star off">★</span><span class="star off">★</span><span class="star-count">3/5</span></div>
+          <div class="cell-wtp" style="color:#475569;">₹1,500+</div>
+          <div class="cell-reason">Low Delta — crowded by LinkedIn & Unstop</div>
+        </div>
+        <div class="cell-matrix-card priority-cell" style="border-color:var(--cyan);box-shadow:0 0 20px rgba(0,210,255,0.15);">
+          <div class="priority-badge" style="background:var(--cyan);">PRIORITY</div>
+          <div class="cell-big" style="color:var(--cyan);">Cell B</div>
+          <div class="cell-tier">T2 Eng</div>
+          <div class="stars"><span class="star" style="color:var(--cyan);">★</span><span class="star" style="color:var(--cyan);">★</span><span class="star" style="color:var(--cyan);">★</span><span class="star" style="color:var(--cyan);">★</span><span class="star" style="color:var(--cyan);">★</span><span class="star-count">5/5</span></div>
+          <div class="cell-wtp" style="color:var(--cyan);">₹800-1,500</div>
+          <div class="cell-reason">PRIORITY #1 — Profitability Engine, 30% penetration</div>
+        </div>
+        <div class="cell-matrix-card" style="border-color:#475569;">
+          <div class="cell-big" style="color:#475569;">Cell C</div>
+          <div class="cell-tier">T3 Eng</div>
+          <div class="stars"><span class="star" style="color:#475569;">★</span><span class="star" style="color:#475569;">★</span><span class="star" style="color:#475569;">★</span><span class="star off">★</span><span class="star off">★</span><span class="star-count">3/5</span></div>
+          <div class="cell-wtp" style="color:#475569;">₹300-800</div>
+          <div class="cell-reason">High Friction — needs vernacular + affordability first</div>
+        </div>
+        <div class="cell-matrix-card" style="border-color:#475569;">
+          <div class="cell-big" style="color:#475569;">Cell D</div>
+          <div class="cell-tier">T1 Non-E</div>
+          <div class="stars"><span class="star" style="color:#475569;">★</span><span class="star" style="color:#475569;">★</span><span class="star" style="color:#475569;">★</span><span class="star off">★</span><span class="star off">★</span><span class="star-count">3/5</span></div>
+          <div class="cell-wtp" style="color:#475569;">₹1,000+</div>
+          <div class="cell-reason">Niche Scale — needs 'elite networking' features</div>
+        </div>
+        <div class="cell-matrix-card priority-cell" style="border-color:var(--purple);box-shadow:0 0 20px rgba(168,85,247,0.15);">
+          <div class="priority-badge" style="background:var(--purple);">PRIORITY</div>
+          <div class="cell-big" style="color:var(--purple);">Cell E</div>
+          <div class="cell-tier">T2 Non-E</div>
+          <div class="stars"><span class="star" style="color:var(--purple);">★</span><span class="star" style="color:var(--purple);">★</span><span class="star" style="color:var(--purple);">★</span><span class="star" style="color:var(--purple);">★</span><span class="star off">★</span><span class="star-count">4/5</span></div>
+          <div class="cell-wtp" style="color:var(--purple);">₹400-1,000</div>
+          <div class="cell-reason">PRIORITY #2 — Volume Driver, 11M TAM, Hinglish unlock</div>
+        </div>
+        <div class="cell-matrix-card" style="border-color:#334155;">
+          <div class="cell-big" style="color:#334155;">Cell F</div>
+          <div class="cell-tier">T3 Non-E</div>
+          <div class="stars"><span class="star" style="color:#334155;">★</span><span class="star" style="color:#334155;">★</span><span class="star off">★</span><span class="star off">★</span><span class="star off">★</span><span class="star-count">2/5</span></div>
+          <div class="cell-wtp" style="color:#334155;">₹49-299</div>
+          <div class="cell-reason">Foundation Market — low ARPU, Phase 3 only</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STAGE 3: THE NETWORK ═══ -->
+  <div class="stage-panel" id="stage-3">
+    <!-- Pricing -->
+    <div>
+      <div class="section-title">ANANYA'S PAYWALL ENCOUNTER — CHOOSE HER PLAN</div>
+      <div class="plan-tabs">
+        <button class="plan-tab" onclick="selectPlan('free')" id="ptab-free">
+          <div class="plan-tab-name" style="color:#475569;">FREE</div>
+          <div class="plan-tab-price">₹0</div>
+          <div class="plan-tab-period">always free</div>
+        </button>
+        <button class="plan-tab" onclick="selectPlan('sachet')" id="ptab-sachet">
+          <div class="plan-tab-name" style="color:var(--cyan);">SACHET</div>
+          <div class="plan-tab-price">₹299</div>
+          <div class="plan-tab-period">/month</div>
+        </button>
+        <button class="plan-tab active" onclick="selectPlan('pro')" id="ptab-pro">
+          <div class="plan-tab-name" style="color:var(--purple);">PRO</div>
+          <div class="plan-tab-price">₹499</div>
+          <div class="plan-tab-period">/month</div>
+        </button>
+        <button class="plan-tab" onclick="selectPlan('annual')" id="ptab-annual">
+          <div class="plan-tab-name" style="color:var(--gold);">ANNUAL</div>
+          <div class="plan-tab-price">₹3,999</div>
+          <div class="plan-tab-period">/year</div>
+        </button>
+      </div>
+
+      <!-- FREE -->
+      <div class="plan-detail" id="pdet-free">
+        <div>
+          <div class="plan-title" style="color:#475569;">FREE — ₹0</div>
+          <div class="plan-sub">40 credits / 15 days</div>
+          <div class="plan-feature"><span style="color:var(--green);">✓</span> CV Upload & Baseline Score (8 credits)</div>
+          <div class="plan-feature"><span style="color:var(--green);">✓</span> AI Tutor Lesson (5 credits)</div>
+          <div class="plan-feature"><span style="color:var(--green);">✓</span> Interview Simulation (7 credits)</div>
+          <div class="plan-feature"><span style="color:var(--green);">✓</span> Daily challenge participation</div>
+        </div>
+        <div>
+          <div class="plan-locked">
+            <div class="plan-locked-title">🔒 LOCKED — Upgrade Required</div>
+            <div class="plan-locked-text">Recruiter-View Score, company-specific mocks, advanced feedback</div>
+          </div>
+          <div class="plan-for" style="background:rgba(71,85,105,0.1);border:1px solid rgba(71,85,105,0.3);">
+            <div class="plan-for-title" style="color:#475569;">📍 WHO THIS IS FOR</div>
+            <div class="plan-for-text">Entry point</div>
+          </div>
+          <div class="plan-credit-note">Credit system: 40 free credits / 15 days. CV Score = 8cr, Tutor Lesson = 5cr, Mock = 7cr, Advanced Mock = 10cr.</div>
+        </div>
+      </div>
+
+      <!-- SACHET -->
+      <div class="plan-detail" id="pdet-sachet">
+        <div>
+          <div class="plan-title" style="color:var(--cyan);">SACHET — ₹299/month</div>
+          <div class="plan-sub">1 Module Unlimited</div>
+          <div class="plan-feature"><span style="color:var(--green);">✓</span> Choose: CV Builder OR AI Tutor OR Interview Prep</div>
+          <div class="plan-feature"><span style="color:var(--green);">✓</span> Unlimited use of chosen module</div>
+          <div class="plan-feature"><span style="color:var(--green);">✓</span> Basic feedback & scoring</div>
+          <div class="plan-feature"><span style="color:var(--green);">✓</span> Daily challenge participation</div>
+        </div>
+        <div>
+          <div class="plan-locked">
+            <div class="plan-locked-title">🔒 LOCKED — Upgrade Required</div>
+            <div class="plan-locked-text">Cross-module integration, Recruiter-View Score, full learning paths</div>
+          </div>
+          <div class="plan-for" style="background:rgba(0,210,255,0.08);border:1px solid rgba(0,210,255,0.3);">
+            <div class="plan-for-title" style="color:var(--cyan);">📍 WHO THIS IS FOR</div>
+            <div class="plan-for-text">Students with 1 specific prep need</div>
+          </div>
+          <div class="plan-credit-note">Credit system: 40 free credits / 15 days. CV Score = 8cr, Tutor Lesson = 5cr, Mock = 7cr, Advanced Mock = 10cr.</div>
+        </div>
+      </div>
+
+      <!-- PRO (default) -->
+      <div class="plan-detail active" id="pdet-pro" style="border:1px solid var(--purple);border-radius:8px;padding:16px;box-shadow:0 0 24px rgba(168,85,247,0.2);">
+        <div>
+          <div class="plan-title" style="color:var(--purple);">PRO — ₹499/month</div>
+          <div class="plan-sub">All Modules + Higher Limits</div>
+          <div class="plan-feature"><span style="color:var(--green);">✓</span> Full CV Builder with Recruiter-View Score</div>
+          <div class="plan-feature"><span style="color:var(--green);">✓</span> AI Tutor with Hinglish + Socratic mode</div>
+          <div class="plan-feature"><span style="color:var(--green);">✓</span> Company-specific interview simulations</div>
+          <div class="plan-feature"><span style="color:var(--green);">✓</span> Leaderboard + Verified Talent Pool access</div>
+        </div>
+        <div>
+          <div class="plan-for" style="background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.3);">
+            <div class="plan-for-title" style="color:var(--purple);">📍 WHO THIS IS FOR</div>
+            <div class="plan-for-text">Primary conversion target (15-20% of activated)</div>
+          </div>
+          <div class="plan-credit-note">Credit system: 40 free credits / 15 days. CV Score = 8cr, Tutor Lesson = 5cr, Mock = 7cr, Advanced Mock = 10cr.</div>
+        </div>
+      </div>
+
+      <!-- ANNUAL -->
+      <div class="plan-detail" id="pdet-annual">
+        <div>
+          <div class="plan-title" style="color:var(--gold);">ANNUAL — ₹3,999/year</div>
+          <div class="plan-sub">Unlimited — Save 33%</div>
+          <div class="plan-feature"><span style="color:var(--green);">✓</span> Everything in Pro, uninterrupted</div>
+          <div class="plan-feature"><span style="color:var(--green);">✓</span> Interview Readiness Certificate (shareable LinkedIn)</div>
+          <div class="plan-feature"><span style="color:var(--green);">✓</span> Recruiter spotlight for top performers</div>
+          <div class="plan-feature"><span style="color:var(--green);">✓</span> Campus cohort & referral program access</div>
+        </div>
+        <div>
+          <div class="plan-for" style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.3);">
+            <div class="plan-for-title" style="color:var(--gold);">📍 WHO THIS IS FOR</div>
+            <div class="plan-for-text">Power users + placement season cohorts</div>
+          </div>
+          <div class="plan-credit-note">Credit system: 40 free credits / 15 days. CV Score = 8cr, Tutor Lesson = 5cr, Mock = 7cr, Advanced Mock = 10cr.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Viral Loop -->
+    <div>
+      <div class="section-title">ORGANIC COMMUNITY LOOP — STEP THROUGH ANANYA'S VIRAL JOURNEY</div>
+      <div class="viral-tabs">
+        <button class="viral-tab active" onclick="selectViral(0)" style="border-color:var(--cyan);box-shadow:0 0 16px rgba(0,210,255,0.3);">🏆</button>
+        <button class="viral-tab" onclick="selectViral(1)">📊</button>
+        <button class="viral-tab" onclick="selectViral(2)">🎓</button>
+        <button class="viral-tab" onclick="selectViral(3)">🔥</button>
+        <button class="viral-tab" onclick="selectViral(4)">🏢</button>
+      </div>
+
+      <div class="viral-detail active card" style="border-color:var(--cyan);" id="vdet-0">
+        <div class="viral-title" style="color:var(--cyan);">Step 1: Daily 60-sec Challenge</div>
+        <div class="viral-desc">Ananya completes a product strategy mini-case. Earns 15 bonus credits + State Leaderboard rank.</div>
+      </div>
+      <div class="viral-detail card" style="border-color:var(--purple);" id="vdet-1">
+        <div class="viral-title" style="color:var(--purple);">Step 2: Leaderboard Ranking</div>
+        <div class="viral-desc">Ananya ranks Top 50 Maharashtra. Unlocks 'Verified Talent Badge' — visible to recruiters browsing the Talent Pool.</div>
+      </div>
+      <div class="viral-detail card" style="border-color:var(--gold);" id="vdet-2">
+        <div class="viral-title" style="color:var(--gold);">Step 3: Interview Readiness Certificate</div>
+        <div class="viral-desc">After 5 mocks, Ananya earns her certificate. Automatically formatted for LinkedIn sharing. Shared to VJTI PM Aspirants group.</div>
+      </div>
+      <div class="viral-detail card" style="border-color:var(--green);" id="vdet-3">
+        <div class="viral-title" style="color:var(--green);">Step 4: WhatsApp Organic Loop</div>
+        <div class="viral-desc">4 classmates from her VJTI group sign up within 48h. Each refers 2 more. Viral coeff: ~0.5. Zero paid acquisition.</div>
+      </div>
+      <div class="viral-detail card" style="border-color:var(--magenta);" id="vdet-4">
+        <div class="viral-title" style="color:var(--magenta);">Step 5: Recruiter Discovery</div>
+        <div class="viral-desc">Sandeep (Head of Campus Hiring) spots Ananya's Verified Talent Profile. Invites her to apply directly — bypassing ATS entirely.</div>
+      </div>
+
+      <div class="viral-stats">
+        <div class="viral-stat">
+          <div class="viral-stat-val" style="color:var(--cyan);">0.4-0.6</div>
+          <div class="viral-stat-label">Target Viral Coefficient</div>
+        </div>
+        <div class="viral-stat">
+          <div class="viral-stat-val" style="color:var(--green);">60%</div>
+          <div class="viral-stat-label">WhatsApp Open Rate vs 20% email</div>
+        </div>
+        <div class="viral-stat">
+          <div class="viral-stat-val" style="color:var(--gold);">Top 1%</div>
+          <div class="viral-stat-label">National Badge = Recruiter Visible</div>
+        </div>
+        <div class="viral-stat">
+          <div class="viral-stat-val" style="color:var(--purple);">2x</div>
+          <div class="viral-stat-label">Peer Referral Multiplier in cohorts</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 0-90 Day Roadmap -->
+    <div>
+      <div class="section-title">0-90 DAY EXECUTION PLAN FOR ANANYA'S CAMPUS</div>
+      <div class="roadmap-item" style="border-left-color:var(--cyan);">
+        <div class="roadmap-phase" style="color:var(--cyan);">Week 1-2</div>
+        <div class="roadmap-action">Instagram Reel Campaign: 'VJTI → Swiggy PM' testimonial reels</div>
+        <div class="roadmap-metric" style="color:var(--cyan);">1M organic reach target</div>
+      </div>
+      <div class="roadmap-item" style="border-left-color:var(--purple);">
+        <div class="roadmap-phase" style="color:var(--purple);">Week 3-4</div>
+        <div class="roadmap-action">Campus Ambassador seeding: 50 colleges, 3-month Pro access</div>
+        <div class="roadmap-metric" style="color:var(--purple);">500 seed users</div>
+      </div>
+      <div class="roadmap-item" style="border-left-color:var(--gold);">
+        <div class="roadmap-phase" style="color:var(--gold);">Month 2</div>
+        <div class="roadmap-action">Activate WhatsApp retargeting for 24h drop-off recovery</div>
+        <div class="roadmap-metric" style="color:var(--gold);">60% open rate, 15% recovery</div>
+      </div>
+      <div class="roadmap-item" style="border-left-color:var(--green);">
+        <div class="roadmap-phase" style="color:var(--green);">Month 3</div>
+        <div class="roadmap-action">First cohort badges go live. LinkedIn certificate engine activated.</div>
+        <div class="roadmap-metric" style="color:var(--green);">Viral coeff 0.4+ achieved</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVIGATION -->
+  <div class="nav-row">
+    <button class="nav-btn" id="btn-prev" onclick="navStage(-1)" disabled>← Previous Stage</button>
+    <div class="nav-dots" id="nav-dots">
+      <div class="nav-dot active" onclick="goToStage(0)"></div>
+      <div class="nav-dot" onclick="goToStage(1)"></div>
+      <div class="nav-dot" onclick="goToStage(2)"></div>
+      <div class="nav-dot" onclick="goToStage(3)"></div>
+    </div>
+    <button class="nav-btn" id="btn-next" onclick="navStage(1)">Next Stage →</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  CASE CLOSERZ · JATIN TRIPATHI (XLRI) · SHUBHAM PATHAK (SJMSOM) · SHIVAM (SCMHRD) · 180 DEGREES CONSULTING · CONSULTATHON 5.0 · APRIL 2026
+</div>
+
+<script>
+const STAGES = [
+  { icon: "🧱", num: "STAGE 1 OF 4", title: "The Wall", sub: "Executive Summary & Market Gap" },
+  { icon: "🛠️", num: "STAGE 2 OF 4", title: "The Toolkit", sub: "Product Ratings & The One Change" },
+  { icon: "⚡", num: "STAGE 3 OF 4", title: "The Breakthrough", sub: "Segment Strategy & Competitors" },
+  { icon: "🌐", num: "STAGE 4 OF 4", title: "The Network", sub: "GTM, Pricing & Viral Loops" },
+];
+
+let currentStage = 0;
+
+// Visibility score animation
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => animateVisScore(23), 400);
+  selectPlan('pro');
+});
+
+function animateVisScore(target) {
+  const ring = document.getElementById('vis-ring');
+  const numEl = document.getElementById('vis-num');
+  const circumference = 2 * Math.PI * 40;
+  const offset = circumference - (target / 100) * circumference;
+  ring.style.strokeDashoffset = offset;
+  // Count up number
+  let cur = 0;
+  const step = target / 30;
+  const interval = setInterval(() => {
+    cur = Math.min(cur + step, target);
+    numEl.textContent = Math.round(cur);
+    if (cur >= target) clearInterval(interval);
+  }, 50);
+}
+
+function goToStage(idx) {
+  // Hide current
+  document.getElementById('stage-' + currentStage).classList.remove('active');
+  document.querySelectorAll('.stage-btn')[currentStage].classList.remove('active');
+  document.querySelectorAll('.nav-dot')[currentStage].classList.remove('active');
+
+  currentStage = idx;
+
+  // Show new
+  document.getElementById('stage-' + currentStage).classList.add('active');
+  document.querySelectorAll('.stage-btn')[currentStage].classList.add('active');
+  document.querySelectorAll('.nav-dot')[currentStage].classList.add('active');
+
+  // Update header
+  const s = STAGES[currentStage];
+  document.getElementById('hdr-icon').textContent = s.icon;
+  document.getElementById('hdr-num').textContent = s.num;
+  document.getElementById('hdr-title').textContent = s.title;
+  document.getElementById('hdr-sub').textContent = s.sub;
+
+  // Update nav buttons
+  document.getElementById('btn-prev').disabled = currentStage === 0;
+  document.getElementById('btn-next').disabled = currentStage === 3;
+  if (currentStage === 0) {
+    document.getElementById('btn-prev').style.background = 'transparent';
+    document.getElementById('btn-prev').style.borderColor = '#1e293b';
+    document.getElementById('btn-prev').style.color = '#334155';
+  } else {
+    document.getElementById('btn-prev').style.background = '#0d1b2a';
+    document.getElementById('btn-prev').style.borderColor = 'var(--cyan)';
+    document.getElementById('btn-prev').style.color = 'var(--cyan)';
+  }
+  if (currentStage === 3) {
+    document.getElementById('btn-next').style.background = 'transparent';
+    document.getElementById('btn-next').style.borderColor = '#1e293b';
+    document.getElementById('btn-next').style.color = '#334155';
+  } else {
+    document.getElementById('btn-next').style.background = '#0d1b2a';
+    document.getElementById('btn-next').style.borderColor = 'var(--cyan)';
+    document.getElementById('btn-next').style.color = 'var(--cyan)';
+  }
+
+  // Re-run vis score animation when returning to stage 0
+  if (currentStage === 0) animateVisScore(23);
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function navStage(dir) {
+  const next = currentStage + dir;
+  if (next >= 0 && next <= 3) goToStage(next);
+}
+
+// Module tabs (Stage 1)
+const moduleColors = ['var(--cyan)', 'var(--purple)', 'var(--magenta)'];
+function selectModule(idx) {
+  document.querySelectorAll('.module-tab').forEach((btn, i) => {
+    btn.classList.toggle('active', i === idx);
+    if (i === idx) {
+      btn.style.borderColor = moduleColors[i];
+      btn.style.color = moduleColors[i];
+      btn.style.boxShadow = `0 0 20px ${['rgba(0,210,255,0.2)','rgba(168,85,247,0.2)','rgba(236,72,153,0.2)'][i]}`;
+    } else {
+      btn.style.borderColor = '#1e293b';
+      btn.style.color = '#64748b';
+      btn.style.boxShadow = 'none';
+    }
+  });
+  document.querySelectorAll('.module-detail').forEach((el, i) => {
+    el.classList.toggle('active', i === idx);
+  });
+}
+
+// Pedagogy toggle
+function togglePedagogy() {
+  const btn = document.getElementById('ped-btn');
+  const content = document.getElementById('ped-content');
+  const isOpen = content.classList.toggle('open');
+  btn.classList.toggle('on', isOpen);
+  btn.textContent = isOpen ? 'Hide' : 'Show Comparison';
+}
+
+// Competitor cards toggle
+function toggleComp(el, color) {
+  const wasExpanded = el.classList.contains('expanded');
+  document.querySelectorAll('.comp-card').forEach(c => {
+    c.classList.remove('expanded');
+    c.style.borderColor = '#1e293b';
+    c.style.boxShadow = 'none';
+  });
+  if (!wasExpanded) {
+    el.classList.add('expanded');
+    el.style.borderColor = color;
+    el.style.boxShadow = `0 0 20px ${color}40`;
+  }
+}
+
+// Plan selection
+const planColors = { free: '#475569', sachet: 'var(--cyan)', pro: 'var(--purple)', annual: 'var(--gold)' };
+function selectPlan(id) {
+  ['free','sachet','pro','annual'].forEach(p => {
+    const tab = document.getElementById('ptab-' + p);
+    const det = document.getElementById('pdet-' + p);
+    const isActive = p === id;
+    tab.classList.toggle('active', isActive);
+    det.classList.toggle('active', isActive);
+    if (isActive) {
+      tab.style.borderColor = planColors[p];
+      tab.style.boxShadow = `0 0 20px ${planColors[p] === 'var(--cyan)' ? 'rgba(0,210,255,0.2)' : planColors[p] === 'var(--purple)' ? 'rgba(168,85,247,0.2)' : planColors[p] === 'var(--gold)' ? 'rgba(245,158,11,0.2)' : 'rgba(71,85,105,0.2)'}`;
+    } else {
+      tab.style.borderColor = '#1e293b';
+      tab.style.boxShadow = 'none';
+    }
+  });
+}
+
+// Viral step
+const viralColors = ['var(--cyan)','var(--purple)','var(--gold)','var(--green)','var(--magenta)'];
+const viralColorNames = ['rgba(0,210,255,0.3)','rgba(168,85,247,0.3)','rgba(245,158,11,0.3)','rgba(16,185,129,0.3)','rgba(236,72,153,0.3)'];
+function selectViral(idx) {
+  document.querySelectorAll('.viral-tab').forEach((btn, i) => {
+    btn.classList.toggle('active', i === idx);
+    if (i === idx) {
+      btn.style.borderColor = viralColors[i];
+      btn.style.boxShadow = `0 0 16px ${viralColorNames[i]}`;
+      btn.style.background = '#0d1b2a';
+    } else {
+      btn.style.borderColor = '#1e293b';
+      btn.style.boxShadow = 'none';
+      btn.style.background = '#0a0a0a';
+    }
+  });
+  document.querySelectorAll('.viral-detail').forEach((el, i) => {
+    el.classList.toggle('active', i === idx);
+  });
+}
+
+// ── TOUR LOGIC ──
+let tourStep = 0;
+const TOUR_TOTAL = 5;
+
+function openTour() {
+  document.getElementById('tour-backdrop').classList.add('open');
+  goTourStep(0);
+}
+function closeTour() { document.getElementById('tour-backdrop').classList.remove('open'); }
+function closeTourBackdrop(e) { if (e.target === document.getElementById('tour-backdrop')) closeTour(); }
+
+function goTourStep(idx) {
+  document.querySelectorAll('.tour-step-panel').forEach((p,i) => p.classList.toggle('active', i === idx));
+  document.querySelectorAll('.tour-step-dot').forEach((d,i) => d.classList.toggle('active', i === idx));
+  tourStep = idx;
+  document.getElementById('tour-prev-btn').disabled = idx === 0;
+  document.getElementById('tour-next-btn').textContent = idx === TOUR_TOTAL - 1 ? 'Done ✓' : 'Next →';
+  document.getElementById('tour-next-btn').disabled = false;
+  document.getElementById('tour-progress').textContent = `Step ${idx + 1} of ${TOUR_TOTAL}`;
+}
+function navTour(dir) {
+  const next = tourStep + dir;
+  if (next >= 0 && next < TOUR_TOTAL) goTourStep(next);
+  else if (next >= TOUR_TOTAL) closeTour();
+}
+
+// ── PSYCHOMETRIC LOGIC ──
+let aptAnswers = {};
+let psyAnswers = {};
+let aptCorrect = 0;
+
+function openPsych() {
+  document.getElementById('psych-backdrop').classList.add('open');
+}
+function closePsych() { document.getElementById('psych-backdrop').classList.remove('open'); }
+function closePsychBackdrop(e) { if (e.target === document.getElementById('psych-backdrop')) closePsych(); }
+
+function startPsych() {
+  document.getElementById('psych-intro').classList.remove('active');
+  document.getElementById('psych-questions').classList.add('active');
+}
+
+function selectOpt(btn, section, qIdx, optIdx, isCorrect) {
+  btn.closest('.psych-options').querySelectorAll('.psych-option').forEach(b => {
+    b.classList.remove('selected','correct','wrong');
+  });
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect) {
+    const opts = btn.closest('.psych-options').querySelectorAll('.psych-option');
+    opts.forEach(b => { if (b.getAttribute('data-correct') === 'true') b.classList.add('correct'); });
+  }
+  btn.closest('.psych-options').querySelectorAll('.psych-option').forEach((b,i) => {
+    if (i === optIdx) b.setAttribute('data-selected','true');
+  });
+  aptAnswers[qIdx] = isCorrect;
+  if (Object.keys(aptAnswers).length === 5) {
+    document.getElementById('apt-submit-btn').disabled = false;
+    aptCorrect = Object.values(aptAnswers).filter(Boolean).length;
+  }
+}
+
+function selectPsyOpt(btn, qIdx, optIdx) {
+  btn.closest('.psych-options').querySelectorAll('.psych-option').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  psyAnswers[qIdx] = optIdx;
+  if (Object.keys(psyAnswers).length === 5) {
+    document.getElementById('psy-submit-btn').disabled = false;
+  }
+}
+
+function showPsychoSection() {
+  document.getElementById('psych-apt-block').style.display = 'none';
+  document.getElementById('psych-psy-block').style.display = 'block';
+  document.getElementById('psych-section-label').textContent = 'SECTION 2 — PSYCHOMETRIC';
+  document.getElementById('psych-q-counter').textContent = 'Questions 6-10 of 10';
+}
+
+function showResults() {
+  document.getElementById('psych-questions').classList.remove('active');
+  document.getElementById('psych-results').classList.add('active');
+
+  const aptPct = Math.round((aptCorrect / 5) * 100);
+
+  const traitScores = { Leader: 0, Analyst: 0, Builder: 0, 'People-Oriented': 0 };
+  const traitMap = {
+    6:  ['Leader','Analyst','People-Oriented','Builder'],
+    7:  ['Leader','Analyst','Builder','People-Oriented'],
+    8:  ['Leader','Analyst','People-Oriented','People-Oriented'],
+    9:  ['Leader','Analyst','People-Oriented','Builder'],
+    10: ['Leader','Analyst','Builder','People-Oriented'],
+  };
+  Object.entries(psyAnswers).forEach(([q, opt]) => {
+    const trait = traitMap[parseInt(q)][opt];
+    traitScores[trait] = (traitScores[trait] || 0) + 1;
+  });
+
+  const dominantTrait = Object.entries(traitScores).sort((a,b) => b[1]-a[1])[0][0];
+
+  const roleMap = {
+    'Leader':          { top: 'Product Manager', roles: ['Business Analyst','Strategy Consultant'], gaps: ['Executive presence','Stakeholder management','Prioritisation frameworks'], strengths: ['Strategic thinking','Team influence','Big-picture vision'] },
+    'Analyst':         { top: 'Data Analyst / BI Analyst', roles: ['Product Analyst','Strategy & Ops'], gaps: ['Data visualisation tools','SQL proficiency','Storytelling with data'], strengths: ['Logical reasoning','Pattern recognition','Precision'] },
+    'Builder':         { top: 'Software Developer / Product Engineer', roles: ['Technical PM','Startup Generalist'], gaps: ['System design','Agile methodologies','Cross-functional communication'], strengths: ['Execution speed','Technical depth','Problem-solving'] },
+    'People-Oriented': { top: 'HR Business Partner / L&D Specialist', roles: ['Customer Success Manager','Operations Lead'], gaps: ['Data-driven decision making','Structured communication','Stakeholder management'], strengths: ['Empathy','Collaboration','Motivation'] },
+  };
+
+  const profile = roleMap[dominantTrait];
+  const aptLabel = aptPct >= 80 ? 'Strong Analytical Aptitude' : aptPct >= 60 ? 'Good Analytical Aptitude' : 'Developing Analytical Aptitude';
+
+  document.getElementById('apt-score-label').textContent = aptLabel;
+  document.getElementById('apt-score-pct').textContent = `${aptPct}%`;
+  document.getElementById('res-headline').textContent = `Your Profile: ${dominantTrait} Archetype`;
+  document.getElementById('res-subline').textContent = `Aptitude score: ${aptCorrect}/5 correct · Dominant style: ${dominantTrait}`;
+
+  setTimeout(() => { document.getElementById('apt-fill').style.width = aptPct + '%'; }, 100);
+
+  // Trait bars
+  document.getElementById('trait-bars').innerHTML = Object.entries(traitScores).map(([t, s]) => {
+    const pct = Math.round((s / 5) * 100);
+    const col = t === dominantTrait ? 'var(--purple)' : '#334155';
+    const safe = t.replace(/[\W]/g,'');
+    return `<div class="psych-result-bar">
+      <div class="psych-result-label"><span style="color:${t===dominantTrait?'#e2e8f0':'#64748b'};font-weight:${t===dominantTrait?700:400};">${t}</span><span style="color:${col};">${pct}%</span></div>
+      <div class="psych-result-track"><div class="psych-result-fill" id="tb-${safe}" style="background:${col};width:0;"></div></div>
+    </div>`;
+  }).join('');
+  setTimeout(() => {
+    Object.entries(traitScores).forEach(([t, s]) => {
+      const el = document.getElementById('tb-' + t.replace(/[\W]/g,''));
+      if (el) el.style.width = Math.round((s/5)*100) + '%';
+    });
+  }, 150);
+
+  // Role cards
+  document.getElementById('role-cards').innerHTML = `
+    <div class="role-card top">
+      <div style="font-size:10px;color:var(--gold);font-weight:700;letter-spacing:1px;margin-bottom:3px;">⭐ BEST FIT</div>
+      <div class="role-title" style="color:var(--gold);">${profile.top}</div>
+      <div class="role-match" style="color:var(--gold);">HIGH MATCH</div>
+    </div>
+    ${profile.roles.map(r => `<div class="role-card"><div class="role-title" style="color:var(--purple);">${r}</div><div class="role-match" style="color:#64748b;">STRONG MATCH</div></div>`).join('')}
+  `;
+
+  document.getElementById('strength-pills').innerHTML = profile.strengths.map(s => `<span class="strength-pill">${s}</span>`).join('');
+  document.getElementById('gap-pills').innerHTML = profile.gaps.map(g => `<span class="gap-pill">${g}</span>`).join('');
+
+  const paths = {
+    'Leader':          'Start with CV Builder → set target as Product Manager at a consumer startup. AI Tutor will train you on prioritisation frameworks (RICE, MoSCoW) using your own college leadership stories. Interview Prep will simulate stakeholder alignment rounds.',
+    'Analyst':         'Start with CV Builder → highlight your analytical projects. AI Tutor will cover SQL storytelling and case-structuring using your internship data work. Interview Prep will simulate analytical case rounds from consulting and analytics firms.',
+    'Builder':         'Start with CV Builder → lead with technical projects and impact metrics. AI Tutor will bridge technical depth with business communication. Interview Prep will simulate system design + behavioural hybrid rounds.',
+    'People-Oriented': 'Start with CV Builder → frame your empathy as a business asset with quantified outcomes. AI Tutor will build your data storytelling and structured communication skills. Interview Prep will simulate HR and customer-facing role scenarios.',
+  };
+  document.getElementById('pehchaan-path').textContent = paths[dominantTrait];
+}
+
+function resetPsych() {
+  aptAnswers = {}; psyAnswers = {}; aptCorrect = 0;
+  document.getElementById('psych-results').classList.remove('active');
+  document.getElementById('psych-questions').classList.remove('active');
+  document.getElementById('psych-intro').classList.add('active');
+  document.getElementById('psych-apt-block').style.display = 'block';
+  document.getElementById('psych-psy-block').style.display = 'none';
+  document.getElementById('psych-section-label').textContent = 'SECTION 1 — APTITUDE';
+  document.getElementById('psych-q-counter').textContent = 'Questions 1-5 of 10';
+  document.querySelectorAll('.psych-option').forEach(b => b.classList.remove('selected','correct','wrong'));
+  document.getElementById('apt-submit-btn').disabled = true;
+  document.getElementById('psy-submit-btn').disabled = true;
+}
+</script>
+</body>
+</html>
